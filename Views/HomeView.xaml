@@ -1,0 +1,435 @@
+<UserControl x:Class="Nimbus.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- One game tile -->
+        <DataTemplate x:Key="GameTile">
+            <Border x:Name="Tile" Width="158" Margin="0,0,14,16" Padding="0,0,0,10"
+                    Background="{StaticResource Card}" CornerRadius="14" Cursor="Hand"
+                    BorderBrush="{StaticResource Border}" BorderThickness="1"
+                    MouseLeftButtonUp="Tile_Click" ToolTip="{Binding Name}">
+                <StackPanel>
+                    <Border Height="156" CornerRadius="13,13,0,0" Background="{StaticResource Panel}">
+                        <Border CornerRadius="13,13,0,0">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding IconUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                            </Border.Background>
+                        </Border>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Margin="10,8,10,0"
+                               TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal" Margin="10,3,10,0">
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding PlayerCountText}" FontSize="12" Foreground="{StaticResource SubText}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource CardHover}"/>
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Pop}"/>
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="TileGrid">
+            <WrapPanel Orientation="Horizontal"/>
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="340"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= Left: discover ================= -->
+        <Grid Margin="24,6,10,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,14,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" ToolTip="Refresh"
+                        VerticalAlignment="Center" Click="Refresh_Click">
+                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource Icons}" FontSize="16"/>
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="EXPLORE GAMES" Style="{StaticResource Heading}"/>
+                    <TextBlock Text="{Binding Greeting}" Foreground="{StaticResource SubText}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1" Margin="0,16,14,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" Tag="Search Roblox games..."
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown"/>
+                <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="10,0,0,0" Height="40" Click="Search_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Search" Foreground="White" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,0,24">
+                    <TextBlock Text="{Binding Status}" Foreground="{StaticResource SubText}" Margin="0,0,0,14"
+                               Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}"/>
+                    <ProgressBar IsIndeterminate="True" Margin="0,0,14,14"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+
+                    <!-- Rejoin the server you just left -->
+                    <Border Margin="0,0,14,18" Padding="12" CornerRadius="14" Background="{StaticResource Card}"
+                            BorderBrush="{StaticResource Pop}" BorderThickness="1" HorizontalAlignment="Left" MinWidth="420"
+                            Visibility="{Binding HasLastServer, Converter={StaticResource BoolToVis}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                        <Setter Property="Opacity" Value="0.0"/>
+                                        <Setter Property="Height" Value="0"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="50" Height="50" CornerRadius="10" Background="{StaticResource Panel}">
+                                <Border CornerRadius="10">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding LastServer.IconUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="REJOIN LAST SERVER" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Pop}"/>
+                                <TextBlock Text="{Binding LastServer.Name}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding LastServerText}" FontSize="12" Foreground="{StaticResource SubText}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="WaitButton" Style="{StaticResource GhostButton}" Padding="10,6" Margin="0,0,6,0"
+                                        ToolTip="If the server is full, keep checking and join when a spot opens"
+                                        Click="WaitLastServer_Click">
+                                    <TextBlock Text="{Binding WaitButtonText}" FontSize="12"/>
+                                </Button>
+                                <Button Style="{StaticResource PlayButton}" Padding="14,6" Click="RejoinLastServer_Click">
+                                    <TextBlock Text="REJOIN" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="11"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Friends playing now (same data as the Friends tab) -->
+                    <StackPanel Margin="0,0,14,18"
+                                Visibility="{Binding Friends.HasPlayingNow, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                        <Setter Property="Opacity" Value="0.0"/>
+                                        <Setter Property="Height" Value="0"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Friends playing now" Style="{StaticResource SectionTitle}" FontSize="17" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Friends.PlayingNow}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="270" Margin="0,0,12,12" Padding="12" CornerRadius="14"
+                                            Background="{StaticResource Card}" BorderBrush="#2F6B55" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Width="50" Height="50">
+                                                <Ellipse StrokeThickness="3" Stroke="{StaticResource Good}"/>
+                                                <Ellipse Margin="5" Fill="{StaticResource Panel}"/>
+                                                <Ellipse Margin="5">
+                                                    <Ellipse.Fill>
+                                                        <ImageBrush ImageSource="{Binding HeadshotUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                                                    </Ellipse.Fill>
+                                                </Ellipse>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                    <TextBlock Text="{Binding GameLine}" FontSize="12" Foreground="{StaticResource Good}"
+                                                               TextTrimming="CharacterEllipsis" MaxWidth="130"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource PlayButton}" Padding="14,6" VerticalAlignment="Center"
+                                                    Click="JoinFriend_Click">
+                                                <TextBlock Text="JOIN" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="11"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Friends online but not in a game -->
+                    <StackPanel Margin="0,0,14,18"
+                                Visibility="{Binding Friends.HasOnlineNow, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                        <Setter Property="Opacity" Value="0.0"/>
+                                        <Setter Property="Height" Value="0"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="9" Height="9" Fill="#4FA3F7" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Friends online" Style="{StaticResource SectionTitle}" FontSize="17" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Friends.OnlineNow}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="270" Margin="0,0,12,12" Padding="10" CornerRadius="14"
+                                            Background="{StaticResource Card}" BorderBrush="#2A4A6B" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="2" Style="{StaticResource GhostButton}" Padding="10,5" VerticalAlignment="Center"
+                                                    ToolTip="Join them automatically as soon as they start playing" Click="FollowFriend_Click">
+                                                <TextBlock x:Name="FollowLabel" Text="{Binding FollowText}" FontSize="12" FontWeight="SemiBold"/>
+                                            </Button>
+                                            <Grid Width="42" Height="42">
+                                                <Ellipse StrokeThickness="2.5" Stroke="#4FA3F7"/>
+                                                <Ellipse Margin="4" Fill="{StaticResource Panel}"/>
+                                                <Ellipse Margin="4">
+                                                    <Ellipse.Fill>
+                                                        <ImageBrush ImageSource="{Binding HeadshotUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                                                    </Ellipse.Fill>
+                                                </Ellipse>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="#4FA3F7"
+                                                           TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsFollowing}" Value="True">
+                                            <Setter TargetName="FollowLabel" Property="Foreground" Value="{StaticResource Pop}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Private servers -->
+                    <StackPanel Margin="0,0,14,18">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="AddServer_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Add private server"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="Private servers" Style="{StaticResource SectionTitle}" FontSize="17" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding PrivateServers}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                                            CornerRadius="12" Padding="12,8" Margin="0,0,10,10">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Icons}" Foreground="{StaticResource Pop}"
+                                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center" MaxWidth="180"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                            <Button Style="{StaticResource PlayButton}" Padding="14,5" Click="JoinServer_Click">
+                                                <TextBlock Text="JOIN" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="11"/>
+                                            </Button>
+                                            <Button Style="{StaticResource GhostButton}" Padding="6,2" Margin="4,0,0,0" ToolTip="Remove"
+                                                    Click="RemoveServer_Click">
+                                                <TextBlock Text="✕" FontSize="10" Foreground="{StaticResource SubText}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Search results -->
+                    <StackPanel Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}">
+                        <DockPanel Margin="0,0,14,12">
+                            <Button DockPanel.Dock="Right" Content="✕  Clear" Style="{StaticResource GhostButton}" Click="ClearSearch_Click"/>
+                            <TextBlock Text="{Binding SearchTitle}" Style="{StaticResource SectionTitle}" FontSize="17" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource GameTile}"
+                                      ItemsPanel="{StaticResource TileGrid}"/>
+                    </StackPanel>
+
+                    <!-- Rows -->
+                    <ItemsControl ItemsSource="{Binding Sections}">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,0,0,12"/>
+                                    <ItemsControl ItemsSource="{Binding Games}" ItemTemplate="{StaticResource GameTile}"
+                                                  ItemsPanel="{StaticResource TileGrid}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ================= Right: selected game (Lunar-style side panel) ================= -->
+        <Border Grid.Column="1" Margin="0,6,20,20" Background="{StaticResource Panel}" CornerRadius="16"
+                BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="20">
+            <Grid>
+                <!-- Nothing selected yet -->
+                <TextBlock Text="Pick a game to see it here." Foreground="{StaticResource SubText}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasSelection}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <DockPanel DataContext="{Binding Selected}"
+                           Visibility="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+
+                    <!-- PLAY pinned to the bottom, like Lunar -->
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <TextBlock Text="TWEAKS FOR THIS GAME" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,6"/>
+                        <ComboBox Width="Auto" Height="36" Margin="0,0,0,12" ItemsSource="{Binding ProfileOptions}"
+                                  SelectedIndex="{Binding ProfileIndex, Mode=TwoWay}"
+                                  ToolTip="Pick a preset to use automatically whenever you play this game"/>
+                        <TextBlock Text="SERVER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,6"/>
+                        <ComboBox Width="Auto" Height="40" ItemsSource="{Binding JoinModeLabels}"
+                                  SelectedIndex="{Binding JoinModeIndex, Mode=TwoWay}"/>
+                        <TextBlock Text="{Binding PlayHint}" Foreground="{StaticResource SubText}" FontSize="12"
+                                   Margin="2,6,0,14" TextWrapping="Wrap"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button ToolTip="Browse servers" Width="54" Height="54" Margin="0,0,10,0" Padding="0"
+                                    Click="Servers_Click">
+                                <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource Icons}" FontSize="18"/>
+                            </Button>
+                            <Button Grid.Column="1" Style="{StaticResource PlayButton}" Height="54" Click="Play_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource Icons}" FontSize="16"
+                                               Foreground="{StaticResource PopText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock Text="PLAY" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="17"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Game info -->
+                    <StackPanel>
+                        <Border Height="200" CornerRadius="12" Background="{StaticResource Card}">
+                            <Border CornerRadius="12">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Game.IconUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                                </Border.Background>
+                            </Border>
+                        </Border>
+                        <DockPanel Margin="0,14,0,0">
+                            <ToggleButton DockPanel.Dock="Right" VerticalAlignment="Top" Cursor="Hand"
+                                          IsChecked="{Binding IsFavorite, Mode=TwoWay}" ToolTip="Favorite">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent" Padding="8,2,0,0">
+                                            <TextBlock x:Name="Star" Text="&#xE734;" FontFamily="{StaticResource Icons}"
+                                                       FontSize="20" Foreground="{StaticResource SubText}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Star" Property="Text" Value="&#xE735;"/>
+                                                <Setter TargetName="Star" Property="Foreground" Value="{StaticResource Pop}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <TextBlock Text="{Binding Game.Name}" FontSize="19" FontWeight="Black" TextWrapping="Wrap"
+                                       MaxHeight="54" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <Border HorizontalAlignment="Left" Background="{StaticResource Card}" CornerRadius="10"
+                                Padding="10,4" Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="{Binding Game.PlayerCountText}" FontSize="12" Foreground="{StaticResource Good}" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+                            <TextBlock Text="&#xE823;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{StaticResource SubText}"
+                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding PlayTimeText}" FontSize="12" Foreground="{StaticResource SubText}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

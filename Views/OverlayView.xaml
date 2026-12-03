@@ -1,0 +1,176 @@
+<UserControl x:Class="Nimbus.Views.OverlayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <!-- A settings row: title + description on the left, control on the right -->
+        <Style x:Key="Row" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Card}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18,14"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,6,24,24">
+            <TextBlock Text="CUSTOMIZATIONS" Style="{StaticResource Heading}"/>
+            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SubText}" Margin="0,4,0,18"
+                       Text="Extras that sit on top of the game. They show over Roblox's normal (borderless) fullscreen, but not over Alt+Enter exclusive fullscreen."/>
+
+            <!-- ============ FPS counter ============ -->
+            <TextBlock Text="FPS COUNTER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,8"/>
+            <Border Style="{StaticResource Row}" BorderBrush="{StaticResource Pop}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Show FPS counter" FontSize="15" FontWeight="Bold"/>
+                        <TextBlock Text="A small box showing how many frames per second Roblox is running at."
+                                   Foreground="{StaticResource SubText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                              IsChecked="{Binding ShowFps, Mode=TwoWay}"/>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Row}" BorderBrush="{StaticResource Warn}"
+                    Visibility="{Binding FpsNeedsAdmin, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Restart as admin" Style="{StaticResource AccentButton}"
+                            VerticalAlignment="Center" Click="RestartAdmin_Click"/>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Needs administrator" FontWeight="SemiBold" Foreground="{StaticResource Warn}"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SubText}" FontSize="12"
+                                   Text="Nimbus counts the frames Windows sees Roblox draw (like Xbox Game Bar does), without touching Roblox. Windows only allows that for programs running as administrator."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Row}" IsEnabled="{Binding ShowFps}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Reset position" Style="{StaticResource GhostButton}" Margin="0,0,6,0" Click="ResetFpsPosition_Click"/>
+                        <Button Content="{Binding FpsMoveButtonText}" Style="{StaticResource AccentButton}" Click="MoveFps_Click"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Position" FontWeight="SemiBold"/>
+                        <TextBlock Text="Click Move counter, drag it where you want, then click Done." Foreground="{StaticResource SubText}" FontSize="12"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ============ Keystrokes ============ -->
+            <TextBlock Text="KEYSTROKES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,18,0,8"/>
+            <!-- Master switch -->
+            <Border Style="{StaticResource Row}" BorderBrush="{StaticResource Pop}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Show keystrokes overlay" FontSize="15" FontWeight="Bold"/>
+                        <TextBlock Text="Shows your WASD, Space and mouse clicks with CPS on top of the game, great for recording or streaming."
+                                   Foreground="{StaticResource SubText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                              IsChecked="{Binding Enabled, Mode=TwoWay}"/>
+                </Grid>
+            </Border>
+
+            <StackPanel IsEnabled="{Binding Enabled}">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <TextBlock Text="SHOW" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,14,0,8"/>
+                <UniformGrid Columns="2">
+                    <Border Style="{StaticResource Row}" Margin="0,0,4,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowMovement, Mode=TwoWay}"/>
+                            <TextBlock Text="W A S D" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}" Margin="4,0,0,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowSpace, Mode=TwoWay}"/>
+                            <TextBlock Text="Spacebar" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}" Margin="0,0,4,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowMouse, Mode=TwoWay}"/>
+                            <TextBlock Text="Mouse buttons" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}" Margin="4,0,0,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowCps, Mode=TwoWay}"/>
+                            <TextBlock Text="Clicks per second" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                </UniformGrid>
+
+                <TextBlock Text="LOOK" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,14,0,8"/>
+                <Border Style="{StaticResource Row}">
+                    <DockPanel>
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}"/>
+                        <StackPanel>
+                            <TextBlock Text="Style" FontWeight="SemiBold"/>
+                            <TextBlock Text="Nimbus lights keys up amber; Classic uses white." Foreground="{StaticResource SubText}" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Row}">
+                    <DockPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0.6" Maximum="1.6" VerticalAlignment="Center"
+                                Value="{Binding Scale, Mode=TwoWay}" TickFrequency="0.1" IsSnapToTickEnabled="True"/>
+                        <TextBlock Text="Size" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Row}">
+                    <DockPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0.3" Maximum="1" VerticalAlignment="Center"
+                                Value="{Binding Opacity, Mode=TwoWay}" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                        <TextBlock Text="Opacity" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <Border Style="{StaticResource Row}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Reset position" Style="{StaticResource GhostButton}" Margin="0,0,6,0" Click="ResetPosition_Click"/>
+                            <Button Content="{Binding MoveButtonText}" Style="{StaticResource AccentButton}" Click="Move_Click"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Position" FontWeight="SemiBold"/>
+                            <TextBlock Text="Click Move overlay, drag it where you want, then click Done." Foreground="{StaticResource SubText}" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============ Shared ============ -->
+            <TextBlock Text="BEHAVIOUR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,18,0,8"/>
+            <Border Style="{StaticResource Row}">
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding OnlyWithRoblox, Mode=TwoWay}"/>
+                    <StackPanel>
+                        <TextBlock Text="Only while Roblox is open" FontWeight="SemiBold"/>
+                        <TextBlock Text="Turn off to see the FPS counter and keystrokes right now while you set them up. While either is on, Nimbus stays running in the background with Roblox." Foreground="{StaticResource SubText}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

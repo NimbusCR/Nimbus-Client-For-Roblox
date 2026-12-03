@@ -1,0 +1,73 @@
+<Window x:Class="Nimbus.Overlay.KeystrokeOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nimbus Keystrokes"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight">
+
+    <Window.Resources>
+        <Style x:Key="Key" TargetType="Border">
+            <Setter Property="Width" Value="54"/>
+            <Setter Property="Height" Value="54"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Background" Value="#B30A0C12"/>
+            <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style x:Key="KeyLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Padding="6" CornerRadius="12" Background="Transparent">
+        <Border.LayoutTransform>
+            <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/>
+        </Border.LayoutTransform>
+
+        <StackPanel>
+            <!-- Movement -->
+            <StackPanel x:Name="MovementRows">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Border x:Name="KeyW" Style="{StaticResource Key}"><TextBlock Text="W" Style="{StaticResource KeyLabel}"/></Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Border x:Name="KeyA" Style="{StaticResource Key}"><TextBlock Text="A" Style="{StaticResource KeyLabel}"/></Border>
+                    <Border x:Name="KeyS" Style="{StaticResource Key}"><TextBlock Text="S" Style="{StaticResource KeyLabel}"/></Border>
+                    <Border x:Name="KeyD" Style="{StaticResource Key}"><TextBlock Text="D" Style="{StaticResource KeyLabel}"/></Border>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Mouse -->
+            <StackPanel x:Name="MouseRow" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Border x:Name="KeyLmb" Style="{StaticResource Key}" Width="84">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="LMB" Style="{StaticResource KeyLabel}" FontSize="14"/>
+                        <TextBlock x:Name="LmbCps" Text="0 CPS" Style="{StaticResource KeyLabel}" FontSize="11" FontWeight="SemiBold" Opacity="0.8"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="KeyRmb" Style="{StaticResource Key}" Width="84">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="RMB" Style="{StaticResource KeyLabel}" FontSize="14"/>
+                        <TextBlock x:Name="RmbCps" Text="0 CPS" Style="{StaticResource KeyLabel}" FontSize="11" FontWeight="SemiBold" Opacity="0.8"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Space -->
+            <Border x:Name="KeySpace" Style="{StaticResource Key}" Width="174" Height="30" HorizontalAlignment="Center">
+                <Rectangle Width="60" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="White"/>
+            </Border>
+
+            <!-- Shown only while moving -->
+            <TextBlock x:Name="MoveHint" Text="Drag to move" Foreground="White" FontSize="11"
+                       HorizontalAlignment="Center" Margin="0,4,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+    </Border>
+</Window>

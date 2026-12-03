@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Nimbus</AssemblyName>
+    <RootNamespace>Nimbus</RootNamespace>
+    <Version>0.6.0</Version>
+    <!-- Lets the project build from non-Windows machines too (the app itself only runs on Windows). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\nimbus.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- "dotnet publish -c Release" makes one Nimbus.exe that runs on any 64-bit Windows PC (no .NET install needed).
+       IncludeAllContentForSelfExtract unpacks the exe's files on first run, so the music, tray icon
+       and WPF content files are found just like in a normal build. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Audio playback for the background music (downloaded automatically on first build) -->
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\nimbus.png" />
+    <Resource Include="Assets\nimbus.ico" />
+    <Content Include="Assets\maple-drift.mp3" CopyToOutputDirectory="PreserveNewest" />
+    <!-- A plain copied file (not WPF "Content"), so XAML's /Assets/nimbus.ico uses the built-in resource;
+         the copy is only for the tray icon, which Windows loads from a file path. -->
+    <None Include="Assets\nimbus.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
