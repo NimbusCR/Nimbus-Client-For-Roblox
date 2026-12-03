@@ -20,7 +20,7 @@ public sealed record UpdateInfo(Version Version, string DownloadUrl, string Page
 public static class Updater
 {
     /// <summary>"owner/repo" on GitHub. Empty = updates turned off.</summary>
-    public const string Repository = "NimbusCR/Nimbus";
+    public const string Repository = "NimbusCR/Nimbus-Client-For-Roblox";
 
     private static readonly HttpClient Http = CreateClient();
 
