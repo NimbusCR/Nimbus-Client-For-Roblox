@@ -68,7 +68,9 @@ public sealed class DiscordRpc : IDisposable
                         args = new { pid = Environment.ProcessId, activity = payload },
                         nonce = Guid.NewGuid().ToString(),
                     });
-                    await ReadFrameAsync(); // Discord always answers; reading keeps the pipe healthy
+                    // Discord always answers. An "ERROR" answer means it refused the status.
+                    var reply = await ReadFrameAsync();
+                    LogReply(reply, activity);
                     return;
                 }
                 catch (Exception ex)
@@ -123,7 +125,7 @@ public sealed class DiscordRpc : IDisposable
         await _pipe.FlushAsync();
     }
 
-    private async Task ReadFrameAsync()
+    private async Task<string> ReadFrameAsync()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         var header = new byte[8];
@@ -132,6 +134,25 @@ public sealed class DiscordRpc : IDisposable
         if (length is < 0 or > 1_000_000) throw new InvalidOperationException("Bad Discord frame");
         var body = new byte[length];
         await _pipe.ReadExactlyAsync(body, timeout.Token);
+        return Encoding.UTF8.GetString(body);
+    }
+
+    /// <summary>Writes what Discord said to nimbus.log, so a missing status can be explained.</summary>
+    private static void LogReply(string reply, Activity? activity)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(reply);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("evt", out var evt) && evt.ValueKind == JsonValueKind.String && evt.GetString() == "ERROR")
+            {
+                var message = root.TryGetProperty("data", out var data) && data.TryGetProperty("message", out var m) ? m.GetString() : reply;
+                Paths.Log($"Discord refused the status: {message}");
+                return;
+            }
+        }
+        catch (JsonException) { /* not JSON: nothing useful to log */ }
+        Paths.Log(activity is null ? "Discord status cleared" : $"Discord status set: {activity.Details}");
     }
 
     private void Disconnect()

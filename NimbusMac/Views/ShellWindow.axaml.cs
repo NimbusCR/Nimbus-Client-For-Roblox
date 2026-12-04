@@ -87,10 +87,12 @@ public partial class ShellWindow : Window
         if (!OperatingSystem.IsMacOS())
             HotkeyHint.Text = "Global hotkeys only work in the Mac build. Inside Nimbus, Ctrl + K jumps to search.";
 
-        _tray = CreateTrayIcon();
+        // The game tracker must exist before the menu bar menu: the menu's "Rejoin last server"
+        // item asks it whether you're in a game (building the menu first crashed on startup).
         _activity = new ActivityHub();
         _activity.InGameChanged += inGame => _music.SetInGame(inGame);
         _activity.Start();
+        _tray = CreateTrayIcon();
 
         _general = new GeneralSettingsViewModel(settings, _hotkeys.Bindings, () => _activity.UpdateDiscordAsync());
         GeneralSettings.DataContext = _general;
@@ -279,7 +281,7 @@ public partial class ShellWindow : Window
         _trayMenu.Items.Add(new NativeMenuItemSeparator());
         _trayMenu.Items.Add(Item(_settings.MusicEnabled ? "Pause music" : "Play music", () => { _ambience.ToggleMusic(); BuildTrayMenu(); }));
         _trayMenu.Items.Add(Item(_settings.Overlay.Enabled ? "Hide keystrokes overlay" : "Show keystrokes overlay", () => { ToggleOverlay(); BuildTrayMenu(); }));
-        if (_settings.LastServer is { } last && !_activity.IsInGame)
+        if (_settings.LastServer is { } last && _activity?.IsInGame != true)
             _trayMenu.Items.Add(Item($"Rejoin {last.Name}", () => Launch(Format.LaunchLink(last.PlaceId, last.JobId), game: null)));
         if (ServerWaiter.IsWaiting)
             _trayMenu.Items.Add(Item($"Stop waiting for a spot ({ServerWaiter.WaitingName})", () => { ServerWaiter.Cancel(); BuildTrayMenu(); }));
