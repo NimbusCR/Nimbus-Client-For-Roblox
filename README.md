@@ -1,132 +1,196 @@
-# Nimbus: a Roblox launcher
+# Nimbus: A Roblox Launcher
 
-A Bloxstrap-style launcher for Windows. It installs the **official, unmodified** Roblox client
-from Roblox's own servers, writes your FastFlags, and starts the game. It never injects into
-or patches Roblox, so it stays within what Roblox allows.
+Nimbus is a Windows launcher for Roblox, similar to Bloxstrap. It makes it easier to browse games, manage settings, customize your experience, and launch Roblox from one place.
+
+Nimbus downloads and installs the official Roblox client directly from Roblox's servers. It does not modify or patch the game, and it does not inject anything into the Roblox process. All tweaks are handled through FastFlags or Windows settings.
 
 ## Features
 
-- **Home**: explore Roblox's charts, search, Favorites and Recently played, plus a side panel
-  with the selected game and a big PLAY button
-- **Quick Play bar**: one-click launch for your favorite and recent games
-- **Server picker**: lowest ping, most players, fewest players, best FPS or random, plus a
-  full server browser with Join buttons
-- **FPS & Tweaks**: plain-English FastFlag switches, presets, and Windows-side boosts
-  (high CPU priority, force the dedicated GPU, disable fullscreen optimizations)
-- **Mods**: custom cursor, shift-lock cursor and death sound (originals are restored on Reset)
-- **Keystrokes overlay**: WASD / Space / LMB / RMB with CPS, click-through, movable and resizable
-- **Friends**: your avatar and stats, your friends list with online / in-game status, and Join
-  (uses Roblox's `roblox://experiences/start?userId=` link, so it needs only your username)
-- **Ambience**: autumn rail, falling leaves, and background music: "Maple Drift", an original
-  lo-fi loop made for Nimbus (Assets/maple-drift.mp3), or your own track. Fades out while you're in a game.
-- **Launch flow**: installs and updates the official Roblox client, applies everything, starts the game
+- **Home:** Browse Roblox charts, search for games, view your favorites and recently played games, and launch games directly from the home page.
+- **Quick Play:** A shortcut bar that lets you launch your favorite and recently played games with one click.
+- **Server Picker:** Find servers based on ping, player count, FPS, or random selection. You can also browse available servers and join them directly.
+- **FPS & Tweaks:** Customize Roblox using easy-to-understand FastFlag options, presets, and Windows performance settings such as CPU priority, dedicated GPU preference, and fullscreen optimizations.
+- **Mods:** Change your cursor, shift-lock cursor, and death sound. You can restore the original files at any time using Reset.
+- **Keystrokes Overlay:** Displays WASD, Space, left and right mouse clicks, and clicks per second. The overlay can be moved, resized, and set to click-through mode.
+- **Friends:** View your avatar, stats, and friends list, including who's online or currently playing. You can join friends using their Roblox username without needing their user ID.
+- **Ambience:** Includes an autumn-themed railway scene, falling leaves, and background music. Nimbus comes with an original lo-fi track called "Maple Drift" (`Assets/maple-drift.mp3`), but you can also use your own music. The music automatically fades out when you join a game.
+- **Launch System:** Handles Roblox installation and updates, applies your settings, and launches the game.
 
-Games launch with `roblox://experiences/start?placeId=...&gameInstanceId=...`, so Roblox's own
-player handles your login. Nimbus never sees or stores your account details.
+When joining a game, Nimbus uses Roblox's own launch protocol:
 
-## New in v0.5
+`roblox://experiences/start?placeId=...&gameInstanceId=...`
 
-- **System tray**: closing the window hides Nimbus by the clock. Right-click for Quick Play, music, overlay, Exit.
-- **Single app**: opening Nimbus again (or clicking Play on roblox.com) reuses the running copy.
-- **Fix Roblox** (Settings → Maintenance): closes Roblox, wipes the install and cache, reinstalls.
-- **Multiple Roblox windows** (Settings → Gameplay): turn on with all Roblox windows closed.
-- **Discord status** + **server location popup**, from Roblox's own log file (`%LOCALAPPDATA%\Roblox\logs`).
-- **Play time** tab: today / this week / all time, most-played games.
-- **Per-game tweaks**: in the Home side panel, pick a preset that's used automatically for that game.
-- **Friend notifications**: "Alex just started playing — Join?" (needs your username in Friends).
-- **Private servers**: save links on Home for one-click joining.
-- **Hotkeys**: Ctrl+Shift+O overlay, Ctrl+Shift+B server browser, Ctrl+Shift+M music; Ctrl+K search.
-- **Share codes**: Tweaks → Share code / Import code (`NIMBUS-...`).
-- **Start with Windows** and **seasonal themes** (Auto / Autumn / Winter with snow).
+Roblox handles your login, so Nimbus never needs access to your password or account credentials.
 
-### One-time setup: Discord status
-1. Go to https://discord.com/developers/applications → **New Application** → name it **Nimbus**
-   (Discord shows this name: "Playing Nimbus").
-2. Copy the **Application ID** into Nimbus → Settings → Discord Application ID.
-3. Keep the Discord desktop app running.
+## What's New in v0.5
 
-### One-time setup: auto-update
-1. Put this project on GitHub.
-2. In `Services/Updater.cs`, set `Repository = "your-name/Nimbus"`.
-3. For each release: bump `<Version>` in Nimbus.csproj, publish (command below), create a GitHub
-   release tagged `v0.6.0` and attach the published `Nimbus.exe`.
-   Nimbus checks on startup and in Settings → Maintenance, then swaps itself and restarts.
+Version 0.5 adds several new features and improvements:
 
-## Build & run
+- **System Tray:** Closing the window now minimizes Nimbus to the system tray. Right-click the tray icon to access Quick Play, music controls, the overlay, or Exit.
+- **Single Instance:** Opening Nimbus again, or clicking Play on the Roblox website, brings up the existing Nimbus window instead of starting another copy.
+- **Fix Roblox:** A new option under Settings → Maintenance that completely reinstalls Roblox by clearing its installation and cache.
+- **Multiple Roblox Windows:** Allows multiple Roblox game windows to run at the same time. Enable this under Settings → Gameplay while all Roblox windows are closed.
+- **Discord Status:** Shows your current Roblox game on Discord.
+- **Server Location:** Displays server location information using data from Roblox's local log files (`%LOCALAPPDATA%\Roblox\logs`).
+- **Play Time:** A new tab that tracks your playtime today, this week, and overall, along with your most-played games.
+- **Per-Game Tweaks:** Choose a different settings preset for individual games. Nimbus automatically applies the selected preset when you launch that game.
+- **Friend Notifications:** Get notified when a friend starts playing, with an option to join them.
+- **Private Servers:** Save private server links on the Home page for quick access later.
+- **Keyboard Shortcuts:** Use Ctrl+Shift+O for the overlay, Ctrl+Shift+B for the server browser, Ctrl+Shift+M for music, and Ctrl+K to search.
+- **Share Codes:** Export and import tweak configurations using codes that start with `NIMBUS-`.
+- **Start with Windows:** Optionally launch Nimbus when Windows starts.
+- **Seasonal Themes:** Choose between Auto, Autumn, and Winter themes. Winter also includes falling snow.
 
-Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows.
+### Setting Up Discord Status
 
-```
+Discord status requires a one-time setup:
+
+1. Visit https://discord.com/developers/applications.
+2. Create a new application and name it **Nimbus**.
+3. Copy the Application ID.
+4. Open Nimbus → Settings and paste it into the Discord Application ID field.
+5. Make sure the Discord desktop application is running.
+
+Discord will display your activity as "Playing Nimbus".
+
+### Setting Up Automatic Updates
+
+Nimbus can check for new versions and install updates automatically.
+
+To set this up:
+
+1. Upload the project to GitHub.
+2. Open `Services/Updater.cs` and change the repository setting to your GitHub username and repository name: `your-name/Nimbus`.
+3. Whenever you release a new version, update the version number in `Nimbus.csproj`.
+4. Build the release using the publishing command below.
+5. Create a GitHub release with a version tag, such as `v0.6.0`, and attach the published `Nimbus.exe`.
+
+Nimbus checks for updates when it starts and through Settings → Maintenance. When an update is available, it replaces the old version and restarts.
+
+## Building and Running
+
+Nimbus requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Windows.
+
+To run the project locally:
+
+```bash
 cd Nimbus
 dotnet run
 ```
 
-To make a single shareable .exe:
+To publish a standalone executable:
 
-```
+```bash
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true
 ```
 
-The exe ends up in `bin\Release\net8.0-windows\win-x64\publish\`.
+The published executable will be located in:
 
-## Mac version
+`bin\Release\net8.0-windows\win-x64\publish\`
 
-`NimbusMac/` is a separate Mac app (Avalonia instead of WPF) with the same screens and features.
-Differences: no FPS counter (use Roblox's own, Shift+F5), no Windows-only system tweaks or
-renderer choice (Macs always use Metal), and the keystrokes overlay needs Input Monitoring
-permission. Hotkeys are ⌃ Control + ⇧ Shift + O / B / M.
+## Mac Version
 
-On a Mac with the .NET 8 SDK:
+Nimbus also has a separate Mac version located in `NimbusMac/`. It uses Avalonia instead of WPF but includes the same main screens and most of the same features.
 
-```
+There are a few differences:
+
+- No built-in FPS counter. Use Roblox's own counter with Shift+F5.
+- Windows-specific performance settings and renderer selection are not available.
+- Macs use Metal automatically.
+- The keystrokes overlay requires Input Monitoring permission.
+- Keyboard shortcuts use Control + Shift + O, B, or M.
+
+To build Nimbus on a Mac with the .NET 8 SDK:
+
+```bash
 cd NimbusMac
-bash build-mac.sh          # Apple Silicon; "bash build-mac.sh x64" for Intel, "all" for both
-open dist/Nimbus.app
+bash build-mac.sh
 ```
 
-No Mac? On GitHub: Actions → "Build Nimbus for Mac" → Run workflow, then download the zips.
-The app isn't notarized, so the first time: right-click Nimbus.app → Open → Open.
-For auto-update, attach `Nimbus-mac-arm64.zip` and `Nimbus-mac-x64.zip` to the GitHub release.
+The build script targets Apple Silicon by default. You can also use:
 
-## How it works
+```bash
+bash build-mac.sh x64
+```
+
+for Intel Macs, or:
+
+```bash
+bash build-mac.sh all
+```
+
+to build both versions.
+
+Once the build finishes, open `dist/Nimbus.app`.
+
+**Don't have a Mac?**
+
+You can build it through GitHub Actions instead:
+
+1. Open the repository on GitHub.
+2. Go to Actions.
+3. Select "Build Nimbus for Mac".
+4. Click Run workflow.
+5. Download the generated ZIP files.
+
+The Mac application is not notarized. The first time you open it, right-click `Nimbus.app`, select Open, and confirm.
+
+For Mac automatic updates, attach `Nimbus-mac-arm64.zip` and `Nimbus-mac-x64.zip` to your GitHub release.
+
+## How Nimbus Works
+
+Nimbus handles the installation and launch process without modifying the official Roblox client.
 
 | Step | What happens |
 |---|---|
-| Click **Play** on roblox.com | Windows opens `Nimbus.exe "roblox-player:..."` (after you enable it in Settings) |
-| Update check | Asks `clientsettingscdn.roblox.com` for the latest version |
-| Install (if needed) | Downloads the packages from `setup.rbxcdn.com`, verifies MD5s, extracts them to `%LOCALAPPDATA%\Nimbus\Versions\` |
-| Apply tweaks | Writes `ClientSettings\ClientAppSettings.json` next to `RobloxPlayerBeta.exe` |
-| Launch | Starts `RobloxPlayerBeta.exe` with the join link (or `--app` from the Launch button) |
+| Launch from Roblox website | If enabled in Settings, Windows opens Nimbus through the registered `roblox-player:` protocol. |
+| Check for updates | Nimbus contacts `clientsettingscdn.roblox.com` to check the latest Roblox client version. |
+| Install Roblox | If an update is needed, Nimbus downloads the required packages from `setup.rbxcdn.com`, verifies their MD5 hashes, and extracts them into `%LOCALAPPDATA%\Nimbus\Versions\`. |
+| Apply settings | Nimbus writes the selected FastFlags to `ClientSettings\ClientAppSettings.json` beside `RobloxPlayerBeta.exe`. |
+| Start the game | Nimbus launches `RobloxPlayerBeta.exe` with the appropriate game join link or through the application launch option. |
 
-## Project layout
+## Project Structure
 
+Here's a quick overview of where the main parts of the project are located:
+
+```text
+Games/RobloxApi.cs          - Roblox APIs for search, charts, icons, and servers
+Games/GameModels.cs         - Game and server models, including sorting options
+
+Tweaks/TweakCatalog.cs      - Available tweaks and presets
+Tweaks/Tweak.cs             - Tweak and option definitions
+
+Services/RobloxInstaller.cs - Roblox installation and updates
+Services/GameLauncher.cs    - Game launching
+Services/ProtocolRegistrar.cs - Protocol registration
+Services/SettingsStore.cs   - Saves settings to LocalAppData
+
+Views/ShellWindow.xaml      - Main window and navigation
+Views/HomeView.xaml         - Home page
+Views/GameDetailsView.xaml  - Game details and server browser
+Views/ModsView.xaml         - Mods page
+Views/OverlayView.xaml      - Overlay settings
+Views/LaunchWindow.xaml     - Launch progress window
+
+Services/ModManager.cs      - Handles custom mods
+Services/SystemTweaks.cs    - Windows performance settings
+Overlay/                    - Keystrokes overlay implementation
 ```
-Games/RobloxApi.cs         <- public Roblox APIs: search, charts, icons, servers
-Games/GameModels.cs        <- game/server models + join-mode sorting
-Tweaks/TweakCatalog.cs     <- every friendly tweak + presets (edit this to add tweaks)
-Tweaks/Tweak.cs            <- tweak/option model
-Services/RobloxInstaller.cs
-Services/GameLauncher.cs
-Services/ProtocolRegistrar.cs
-Services/SettingsStore.cs  <- %LOCALAPPDATA%\Nimbus\settings.json
-Views/ShellWindow.xaml     <- main window (Home, Tweaks, Settings)
-Views/HomeView.xaml        <- home page
-Views/GameDetailsView.xaml <- server browser
-Views/ModsView.xaml        <- mods page          (Services/ModManager.cs)
-Views/OverlayView.xaml     <- overlay settings   (Overlay/*.cs)
-Services/SystemTweaks.cs   <- CPU priority / GPU preference / fullscreen optimizations
-Views/LaunchWindow.xaml    <- progress popup during launch
-```
 
-## Adding a tweak
+## Adding a New Tweak
 
-Add one entry to `TweakCatalog.All`; the UI builds itself from the list:
+Adding a tweak is straightforward. You only need to add an entry to `TweakCatalog.All`. The interface automatically builds the appropriate setting from the list.
+
+For example:
 
 ```csharp
 Tweak.Toggle("my_id", "Rendering", "Friendly name",
-    "One-line description the user sees.",
-    F(("FFlagSomethingOnTheAllowlist", "True"))),
+    "A short description explaining what this setting does.",
+    F(("FFlagSomethingOnTheAllowlist", "True")),
+),
 ```
+
+This makes it easy to add new settings without having to manually create another interface element for each one.
 
 Only flags on Roblox's FastFlag allowlist do anything. Roblox silently ignores every other flag.
 
