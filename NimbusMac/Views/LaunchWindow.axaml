@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Nimbus.Views.LaunchWindow"
+        Title="Nimbus" Width="420" Height="190" Icon="/Assets/nimbus.png"
+        WindowStartupLocation="CenterScreen" CanResize="False"
+        SystemDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent">
+
+    <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}"
+            BorderThickness="1" CornerRadius="14" Padding="26,22">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Assets/nimbus.png" Width="30" Height="30"/>
+                <TextBlock Text="Nimbus" FontSize="20" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Name="StatusText" Grid.Row="1" Text="Starting..." Margin="0,14,0,10"
+                       Classes="sub" TextWrapping="Wrap"/>
+            <ProgressBar Name="LoadBar" Grid.Row="2" VerticalAlignment="Top" IsIndeterminate="True" Minimum="0" Maximum="100"/>
+            <Button Name="CancelButton" Grid.Row="3" Content="Cancel" HorizontalAlignment="Right"
+                    Click="Cancel_Click"/>
+        </Grid>
+    </Border>
+</Window>

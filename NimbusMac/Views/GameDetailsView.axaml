@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ail="using:AsyncImageLoader"
+             xmlns:local="using:Nimbus.Views"
+             x:Class="Nimbus.Views.GameDetailsView">
+
+    <UserControl.Styles>
+        <!-- Favorite star toggle -->
+        <Style Selector="ToggleButton.fav">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Name="Star" Text="☆" FontSize="15" Margin="0,0,6,0" Foreground="{DynamicResource SubText}"/>
+                            <TextBlock Name="Label" Text="Favorite" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.fav:checked /template/ TextBlock#Star">
+            <Setter Property="Text" Value="★"/>
+            <Setter Property="Foreground" Value="{DynamicResource Pop}"/>
+        </Style>
+        <Style Selector="ToggleButton.fav:checked /template/ TextBlock#Label">
+            <Setter Property="Text" Value="Favorited"/>
+        </Style>
+        <Style Selector="ToggleButton.fav:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource CardHover}"/>
+        </Style>
+
+        <Style Selector="TextBlock.ping"><Setter Property="Foreground" Value="{DynamicResource Good}"/></Style>
+        <Style Selector="TextBlock.ping.ok"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style>
+        <Style Selector="TextBlock.ping.bad"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
+    </UserControl.Styles>
+
+    <!-- Dimmed backdrop; clicking it closes the panel -->
+    <Panel Background="#CC05070D" PointerPressed="Backdrop_PointerPressed">
+        <Border Width="780" MaxHeight="640" Margin="30" VerticalAlignment="Center"
+                Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                CornerRadius="16" Padding="26" PointerPressed="Panel_PointerPressed">
+            <Grid RowDefinitions="Auto,Auto,*">
+
+                <!-- ===== Header: icon, name, play ===== -->
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="150" Height="150" CornerRadius="14" Classes="pic" Background="{DynamicResource Card}">
+                        <Image ail:ImageLoader.Source="{Binding Game.IconUrl}" Stretch="UniformToFill"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="22,0,0,0">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="✕" Classes="ghost"
+                                    FontSize="16" VerticalAlignment="Top" Click="Close_Click"/>
+                            <TextBlock Text="{Binding Game.Name}" FontSize="24" FontWeight="Bold"
+                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="64"/>
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,16">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource Good}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding Game.PlayerCountText}" Classes="sub"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Classes="play" Padding="34,10" Click="Play_Click">
+                                <TextBlock Text="▶  PLAY" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="15"/>
+                            </Button>
+                            <ComboBox Margin="10,0,0,0" Width="210" Height="40"
+                                      ItemsSource="{Binding JoinModeLabels}"
+                                      SelectedIndex="{Binding JoinModeIndex, Mode=TwoWay}"
+                                      ToolTip.Tip="How Play picks a server"/>
+                            <ToggleButton Margin="10,0,0,0" Classes="fav" IsChecked="{Binding IsFavorite, Mode=TwoWay}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding PlayHint}" Classes="sub" FontSize="12" Margin="2,8,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ===== Server list header ===== -->
+                <DockPanel Grid.Row="1" Margin="0,24,0,10">
+                    <Button DockPanel.Dock="Right" Content="⟳  Refresh servers" Click="RefreshServers_Click"/>
+                    <StackPanel>
+                        <TextBlock Text="SERVERS" Classes="heading" FontSize="17"/>
+                        <TextBlock Text="{Binding ServerStatus}" Classes="sub" FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- ===== Server rows ===== -->
+                <Panel Grid.Row="2">
+                    <ProgressBar IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding IsLoading}"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                        <ItemsControl ItemsSource="{Binding Servers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Card}" CornerRadius="10" Padding="16,10" Margin="0,0,6,6">
+                                        <Grid ColumnDefinitions="150,*,100,100,Auto">
+
+                                            <!-- players + fill bar -->
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding PlayersText, StringFormat='👥 {0}'}" FontWeight="SemiBold"/>
+                                                <Panel Height="4" Margin="0,6,20,0">
+                                                    <Border Background="{DynamicResource Border}" CornerRadius="2"/>
+                                                    <Border Background="{DynamicResource AccentGradient}" CornerRadius="2" HorizontalAlignment="Left"
+                                                            Width="{Binding Fill, Converter={x:Static local:FractionToWidth.Instance}, ConverterParameter=110}"/>
+                                                </Panel>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="1" Text="{Binding ShortId, StringFormat='Server {0}…'}"
+                                                       Classes="sub" FontSize="12" VerticalAlignment="Center"/>
+
+                                            <TextBlock Grid.Column="2" Text="{Binding PingText}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       Classes="ping"
+                                                       Classes.ok="{Binding PingLevel, Converter={x:Static local:IsEqual.Instance}, ConverterParameter=Ok}"
+                                                       Classes.bad="{Binding PingLevel, Converter={x:Static local:IsEqual.Instance}, ConverterParameter=Bad}"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding FpsText}" Classes="sub" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="4" Content="Join" Click="JoinServer_Click" Padding="18,6"
+                                                    IsVisible="{Binding !IsFull}"/>
+                                            <Button Grid.Column="4" Content="Wait for a spot" Click="WaitServer_Click" Padding="12,6"
+                                                    Classes="ghost" IsVisible="{Binding IsFull}"
+                                                    ToolTip.Tip="Server is full: Nimbus keeps checking and joins as soon as someone leaves"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Panel>
+            </Grid>
+        </Border>
+    </Panel>
+</UserControl>

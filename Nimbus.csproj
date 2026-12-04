@@ -32,6 +32,15 @@
     <PackageReference Include="NAudio" Version="2.2.1" />
   </ItemGroup>
 
+  <!-- The Mac version lives in its own project (NimbusMac/); keep its files out of the Windows build. -->
+  <ItemGroup>
+    <Compile Remove="NimbusMac\**" />
+    <Page Remove="NimbusMac\**" />
+    <None Remove="NimbusMac\**" />
+    <Content Remove="NimbusMac\**" />
+    <EmbeddedResource Remove="NimbusMac\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Assets\nimbus.png" />
     <Resource Include="Assets\nimbus.ico" />

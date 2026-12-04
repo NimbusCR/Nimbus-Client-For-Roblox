@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Nimbus.Views.OverlayView">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,6,24,24">
+            <TextBlock Text="CUSTOMIZATIONS" Classes="heading"/>
+            <TextBlock TextWrapping="Wrap" Classes="sub" Margin="0,4,0,18"
+                       Text="Extras that sit on top of the game, even when Roblox is full screen."/>
+
+            <!-- ============ FPS: Roblox has its own on Mac ============ -->
+            <TextBlock Text="FPS COUNTER" Classes="group" Margin="2,0,0,8"/>
+            <Border Classes="row">
+                <StackPanel>
+                    <TextBlock Text="Use Roblox's built-in FPS counter" Classes="rowtitle"/>
+                    <TextBlock Classes="rowhint"
+                               Text="macOS doesn't let other apps count a game's frames without hooking into it, which Nimbus never does. Inside Roblox, press Shift + F5 (on a MacBook: Shift + fn + F5) to show its own FPS and stats."/>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Keystrokes ============ -->
+            <TextBlock Text="KEYSTROKES" Classes="group" Margin="2,18,0,8"/>
+
+            <!-- macOS permission -->
+            <Border Classes="row" BorderBrush="{DynamicResource Warn}" IsVisible="{Binding NeedsInputMonitoring}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Open Settings" Classes="accent"
+                            VerticalAlignment="Center" Click="AllowInput_Click"/>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Allow Input Monitoring" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/>
+                        <TextBlock TextWrapping="Wrap" Classes="sub" FontSize="12"
+                                   Text="To light up keys while Roblox is in front, macOS needs your OK: System Settings → Privacy &amp; Security → Input Monitoring → turn on Nimbus. Nimbus only checks WASD, Space and the mouse buttons; it never reads what you type."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Master switch -->
+            <Border Classes="row" BorderBrush="{DynamicResource Pop}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="Show keystrokes overlay" Classes="rowtitle"/>
+                        <TextBlock Text="Shows your WASD, Space and mouse clicks with CPS on top of the game, great for recording or streaming."
+                                   Classes="rowhint"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding Enabled, Mode=TwoWay}"/>
+                </Grid>
+            </Border>
+
+            <StackPanel Name="KeystrokeOptions" IsEnabled="{Binding Enabled}">
+                <TextBlock Text="SHOW" Classes="group" Margin="2,14,0,8"/>
+                <UniformGrid Columns="2">
+                    <Border Classes="row" Margin="0,0,4,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding ShowMovement, Mode=TwoWay}"/>
+                            <TextBlock Text="W A S D" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row" Margin="4,0,0,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding ShowSpace, Mode=TwoWay}"/>
+                            <TextBlock Text="Spacebar" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row" Margin="0,0,4,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding ShowMouse, Mode=TwoWay}"/>
+                            <TextBlock Text="Mouse buttons" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row" Margin="4,0,0,8">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding ShowCps, Mode=TwoWay}"/>
+                            <TextBlock Text="Clicks per second" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                </UniformGrid>
+
+                <TextBlock Text="LOOK" Classes="group" Margin="2,14,0,8"/>
+                <Border Classes="row">
+                    <DockPanel>
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}"/>
+                        <StackPanel>
+                            <TextBlock Text="Style" FontWeight="SemiBold"/>
+                            <TextBlock Text="Nimbus lights keys up amber; Classic uses white." Classes="sub" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Classes="row">
+                    <DockPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0.6" Maximum="1.6" VerticalAlignment="Center"
+                                Value="{Binding Scale, Mode=TwoWay}" TickFrequency="0.1" IsSnapToTickEnabled="True"/>
+                        <TextBlock Text="Size" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+                <Border Classes="row">
+                    <DockPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0.3" Maximum="1" VerticalAlignment="Center"
+                                Value="{Binding Opacity, Mode=TwoWay}" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                        <TextBlock Text="Opacity" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <Border Classes="row">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Reset position" Classes="ghost" Margin="0,0,6,0" Click="ResetPosition_Click"/>
+                            <Button Content="{Binding MoveButtonText}" Classes="accent" Click="Move_Click"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Position" FontWeight="SemiBold"/>
+                            <TextBlock Text="Click Move overlay, drag it where you want, then click Done." Classes="sub" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============ Shared ============ -->
+            <TextBlock Text="BEHAVIOUR" Classes="group" Margin="2,18,0,8"/>
+            <Border Classes="row">
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding OnlyWithRoblox, Mode=TwoWay}"/>
+                    <StackPanel>
+                        <TextBlock Text="Only while Roblox is open" FontWeight="SemiBold"/>
+                        <TextBlock Text="Turn off to see the keystrokes right now while you set them up. While it's on, Nimbus stays running in the background with Roblox." Classes="sub" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

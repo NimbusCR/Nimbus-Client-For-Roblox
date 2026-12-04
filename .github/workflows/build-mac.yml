@@ -1,0 +1,28 @@
+# Builds the Mac version of Nimbus on GitHub's Macs, so you don't need one to make a build.
+# Run it: GitHub repo -> Actions -> "Build Nimbus for Mac" -> Run workflow.
+# The zips appear at the bottom of the finished run under "Artifacts".
+name: Build Nimbus for Mac
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Nimbus.app (Apple Silicon + Intel)
+        working-directory: NimbusMac
+        run: bash build-mac.sh all
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nimbus-mac
+          path: |
+            NimbusMac/dist/Nimbus-mac-arm64.zip
+            NimbusMac/dist/Nimbus-mac-x64.zip

@@ -1,0 +1,331 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ail="using:AsyncImageLoader"
+             x:Class="Nimbus.Views.HomeView">
+
+    <UserControl.Resources>
+        <!-- One game tile -->
+        <DataTemplate x:Key="GameTile">
+            <Border Classes="tile" Width="158" Margin="0,0,14,16" Padding="0,0,0,10"
+                    Background="{DynamicResource Card}" CornerRadius="14" Cursor="Hand"
+                    BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                    Tapped="Tile_Tapped" ToolTip.Tip="{Binding Name}">
+                <StackPanel>
+                    <Border Height="156" CornerRadius="13,13,0,0" Classes="pic">
+                        <Image ail:ImageLoader.Source="{Binding IconUrl}" Stretch="UniformToFill"/>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Margin="10,8,10,0"
+                               TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal" Margin="10,3,10,0">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource Good}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding PlayerCountText}" FontSize="12" Classes="sub"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="TileGrid">
+            <WrapPanel Orientation="Horizontal"/>
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.tile:pointerover">
+            <Setter Property="Background" Value="{DynamicResource CardHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Pop}"/>
+        </Style>
+        <Style Selector="TextBlock.follow.on">
+            <Setter Property="Foreground" Value="{DynamicResource Pop}"/>
+        </Style>
+        <Style Selector="ToggleButton.star">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent" Padding="8,2,0,0">
+                        <PathIcon Name="Star" Data="{StaticResource Icon.Star}" Width="21" Height="21" Foreground="{DynamicResource SubText}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.star:checked /template/ PathIcon#Star">
+            <Setter Property="Data" Value="{StaticResource Icon.StarFilled}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Pop}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,340">
+
+        <!-- ================= Left: discover ================= -->
+        <Grid Margin="24,6,10,0" RowDefinitions="Auto,Auto,*">
+
+            <DockPanel Margin="0,0,14,0">
+                <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="Refresh"
+                        VerticalAlignment="Center" Click="Refresh_Click">
+                    <PathIcon Data="{StaticResource Icon.Refresh}" Width="17" Height="17"/>
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="EXPLORE GAMES" Classes="heading"/>
+                    <TextBlock Text="{Binding Greeting}" Classes="sub" Margin="0,2,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1" Margin="0,16,14,18" ColumnDefinitions="*,Auto">
+                <TextBox Name="SearchBox" Classes="search" Watermark="Search Roblox games..."
+                         Text="{Binding SearchText}" KeyDown="SearchBox_KeyDown"/>
+                <Button Grid.Column="1" Classes="accent" Margin="10,0,0,0" Height="40" Click="Search_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{StaticResource Icon.Search}" Width="15" Height="15" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Search" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,0,24">
+                    <TextBlock Text="{Binding Status}" Classes="sub" Margin="0,0,0,14" IsVisible="{Binding HasStatus}"/>
+                    <ProgressBar IsIndeterminate="True" Margin="0,0,14,14" IsVisible="{Binding IsBusy}"/>
+
+                    <!-- Rejoin the server you just left -->
+                    <Border Margin="0,0,14,18" Padding="12" CornerRadius="14" Background="{DynamicResource Card}"
+                            BorderBrush="{DynamicResource Pop}" BorderThickness="1" HorizontalAlignment="Left" MinWidth="420">
+                        <Border.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="HasLastServer"/>
+                                <Binding Path="!IsSearching"/>
+                            </MultiBinding>
+                        </Border.IsVisible>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Width="50" Height="50" CornerRadius="10" Classes="pic">
+                                <Image ail:ImageLoader.Source="{Binding LastServer.IconUrl}" Stretch="UniformToFill"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="REJOIN LAST SERVER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Pop}"/>
+                                <TextBlock Text="{Binding LastServer.Name}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding LastServerText}" FontSize="12" Classes="sub"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Classes="ghost" Padding="10,6" Margin="0,0,6,0"
+                                        ToolTip.Tip="If the server is full, keep checking and join when a spot opens"
+                                        Click="WaitLastServer_Click">
+                                    <TextBlock Text="{Binding WaitButtonText}" FontSize="12"/>
+                                </Button>
+                                <Button Classes="play" Padding="14,6" Click="RejoinLastServer_Click">
+                                    <TextBlock Text="REJOIN" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="11"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Friends playing now (same data as the Friends tab) -->
+                    <StackPanel Margin="0,0,14,18">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="Friends.HasPlayingNow" FallbackValue="False"/>
+                                <Binding Path="!IsSearching"/>
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource Good}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Friends playing now" Classes="section" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Friends.PlayingNow}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="270" Margin="0,0,12,12" Padding="12" CornerRadius="14"
+                                            Background="{DynamicResource Card}" BorderBrush="#2F6B55" BorderThickness="1">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Width="50" Height="50" CornerRadius="25" BorderThickness="3" BorderBrush="{DynamicResource Good}" Padding="2">
+                                                <Border CornerRadius="21" Classes="pic">
+                                                    <Image ail:ImageLoader.Source="{Binding HeadshotUrl}" Stretch="UniformToFill"/>
+                                                </Border>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding GameLine}" FontSize="12" Foreground="{DynamicResource Good}"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="130" HorizontalAlignment="Left" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Classes="play" Padding="14,6" VerticalAlignment="Center"
+                                                    Click="JoinFriend_Click">
+                                                <TextBlock Text="JOIN" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="11"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Friends online but not in a game -->
+                    <StackPanel Margin="0,0,14,18">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="Friends.HasOnlineNow" FallbackValue="False"/>
+                                <Binding Path="!IsSearching"/>
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource Online}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Friends online" Classes="section" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Friends.OnlineNow}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="270" Margin="0,0,12,12" Padding="10" CornerRadius="14"
+                                            Background="{DynamicResource Card}" BorderBrush="#2A4A6B" BorderThickness="1">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Width="42" Height="42" CornerRadius="21" BorderThickness="2.5" BorderBrush="{DynamicResource Online}" Padding="2">
+                                                <Border CornerRadius="17" Classes="pic">
+                                                    <Image ail:ImageLoader.Source="{Binding HeadshotUrl}" Stretch="UniformToFill"/>
+                                                </Border>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource Online}"
+                                                           TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Classes="ghost" Padding="10,5" VerticalAlignment="Center"
+                                                    ToolTip.Tip="Join them automatically as soon as they start playing" Click="FollowFriend_Click">
+                                                <TextBlock Classes="follow" Classes.on="{Binding IsFollowing}" Text="{Binding FollowText}" FontSize="12" FontWeight="SemiBold"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Private servers -->
+                    <StackPanel Margin="0,0,14,18" IsVisible="{Binding !IsSearching}">
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Classes="ghost" Click="AddServer_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{StaticResource Icon.Add}" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Add private server" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="Private servers" Classes="section" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding PrivateServers}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                                            CornerRadius="12" Padding="12,8" Margin="0,0,10,10">
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Data="{StaticResource Icon.Lock}" Width="14" Height="14" Foreground="{DynamicResource Pop}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center" MaxWidth="180"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                            <Button Classes="play" Padding="14,5" Click="JoinServer_Click">
+                                                <TextBlock Text="JOIN" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="11"/>
+                                            </Button>
+                                            <Button Classes="ghost" Padding="6,2" Margin="4,0,0,0" ToolTip.Tip="Remove"
+                                                    Click="RemoveServer_Click">
+                                                <TextBlock Text="✕" FontSize="10" Classes="sub"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Search results -->
+                    <StackPanel IsVisible="{Binding IsSearching}">
+                        <DockPanel Margin="0,0,14,12">
+                            <Button DockPanel.Dock="Right" Content="✕  Clear" Classes="ghost" Click="ClearSearch_Click"/>
+                            <TextBlock Text="{Binding SearchTitle}" Classes="section" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource GameTile}"
+                                      ItemsPanel="{StaticResource TileGrid}"/>
+                    </StackPanel>
+
+                    <!-- Rows -->
+                    <ItemsControl ItemsSource="{Binding Sections}" IsVisible="{Binding !IsSearching}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Title}" Classes="section" Margin="0,0,0,12"/>
+                                    <ItemsControl ItemsSource="{Binding Games}" ItemTemplate="{StaticResource GameTile}"
+                                                  ItemsPanel="{StaticResource TileGrid}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ================= Right: selected game (Lunar-style side panel) ================= -->
+        <Border Grid.Column="1" Margin="0,6,20,20" Background="{DynamicResource Panel}" CornerRadius="16"
+                BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="20">
+            <Panel>
+                <!-- Nothing selected yet -->
+                <TextBlock Text="Pick a game to see it here." Classes="sub"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding !HasSelection}"/>
+
+                <Panel IsVisible="{Binding HasSelection}">
+                    <DockPanel DataContext="{Binding Selected}">
+
+                        <!-- PLAY pinned to the bottom, like Lunar -->
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <TextBlock Text="TWEAKS FOR THIS GAME" FontSize="11" FontWeight="Bold" Classes="sub" Margin="2,0,0,6"/>
+                            <ComboBox HorizontalAlignment="Stretch" Height="36" Margin="0,0,0,12" ItemsSource="{Binding ProfileOptions}"
+                                      SelectedIndex="{Binding ProfileIndex, Mode=TwoWay}"
+                                      ToolTip.Tip="Pick a preset to use automatically whenever you play this game"/>
+                            <TextBlock Text="SERVER" FontSize="11" FontWeight="Bold" Classes="sub" Margin="2,0,0,6"/>
+                            <ComboBox HorizontalAlignment="Stretch" Height="40" ItemsSource="{Binding JoinModeLabels}"
+                                      SelectedIndex="{Binding JoinModeIndex, Mode=TwoWay}"/>
+                            <TextBlock Text="{Binding PlayHint}" Classes="sub" FontSize="12"
+                                       Margin="2,6,0,14" TextWrapping="Wrap"/>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Button ToolTip.Tip="Browse servers" Width="54" Height="54" Margin="0,0,10,0" Padding="0"
+                                        Click="Servers_Click">
+                                    <PathIcon Data="{StaticResource Icon.List}" Width="19" Height="19"/>
+                                </Button>
+                                <Button Grid.Column="1" Classes="play" Height="54" HorizontalAlignment="Stretch" Click="Play_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Data="{StaticResource Icon.Play}" Width="15" Height="15" Foreground="{DynamicResource PopText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="PLAY" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="17" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Game info -->
+                        <StackPanel>
+                            <Border Height="200" CornerRadius="12" Classes="pic" Background="{DynamicResource Card}">
+                                <Image ail:ImageLoader.Source="{Binding Game.IconUrl}" Stretch="UniformToFill"/>
+                            </Border>
+                            <DockPanel Margin="0,14,0,0">
+                                <ToggleButton DockPanel.Dock="Right" VerticalAlignment="Top" Classes="star"
+                                              IsChecked="{Binding IsFavorite, Mode=TwoWay}" ToolTip.Tip="Favorite"/>
+                                <TextBlock Text="{Binding Game.Name}" FontSize="19" FontWeight="Black" TextWrapping="Wrap"
+                                           MaxHeight="54" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                            <Border HorizontalAlignment="Left" Background="{DynamicResource Card}" CornerRadius="10"
+                                    Padding="10,4" Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Good}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="{Binding Game.PlayerCountText}" FontSize="12" Foreground="{DynamicResource Good}" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+                                <PathIcon Data="{StaticResource Icon.History}" Width="12" Height="12" Foreground="{DynamicResource SubText}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="{Binding PlayTimeText}" FontSize="12" Classes="sub" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Panel>
+            </Panel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -59,6 +59,30 @@ for Minecraft and Bloxstrap for Roblox. It was built in a claude.ai chat without
 5. Multi-instance (Services/MultiInstance.cs) holds ROBLOX_singletonMutex/Event; unverified on current Roblox.
 6. ThemeManager live recolouring may hit frozen brushes; there's a "restart to finish" fallback.
 
+## Mac version (NimbusMac/)
+- Separate Avalonia 11 project (net8.0, AssemblyName Nimbus). Code was copied from the WPF app and
+  adapted; **a fix in one app usually needs the same fix in the other.** Nimbus.csproj excludes NimbusMac\**.
+- `dotnet build` in NimbusMac/ works on Windows too, and it even runs there for UI testing:
+  every Mac-native call is behind `OperatingSystem.IsMacOS()`, and data goes to `%LOCALAPPDATA%\NimbusMac-dev`.
+  On a Mac, data lives in `~/Library/Application Support/Nimbus`.
+- Native bits: Mac/ObjC.cs (objc_msgSend, overlay window click-through, CGEventSource key state),
+  Services/Hotkeys (Carbon RegisterEventHotKey), MusicPlayer (AVAudioPlayer), MacIntegration
+  (LSSetDefaultHandlerForURLScheme, LaunchAgent for open-at-login), DiscordRpc (Unix socket).
+- Roblox on Mac: version from clientsettingscdn `.../client-version/MacPlayer`, zip from
+  `setup.rbxcdn.com/mac/[arm64/]{ver}-RobloxPlayer.zip`, flags in
+  `RobloxPlayer.app/Contents/MacOS/ClientSettings/ClientAppSettings.json`, mods under
+  `Contents/Resources/content/`, logs in `~/Library/Logs/Roblox`, process `RobloxPlayer`.
+- Dropped on Mac: FPS counter, system tweaks (CPU/GPU/FSO), renderer choice, exclusive fullscreen.
+- A fresh Mac install starts with the "Max FPS" preset on (user's choice: gray sky, lowest textures,
+  MSAA off, quality level 1, no grass, low-detail CSG). See SettingsStore.FirstRunSettings.
+- Icons: same Fluent icons as Windows, as vector shapes in Assets/Icons.axaml (Microsoft's MIT
+  Fluent UI System Icons; Segoe Fluent Icons isn't on Macs and can't be shipped). Use
+  `<PathIcon Data="{StaticResource Icon.Home}"/>`, or IconConverter for a bound name.
+- Packaging: `bash build-mac.sh [arm64|x64|all]` on a Mac, or the manual GitHub workflow
+  .github/workflows/build-mac.yml. Ad-hoc signed, not notarized.
+- **Never run on a real Mac yet.** Unverified: hotkeys, overlay click-through over full-screen
+  Roblox, AVAudioPlayer music, link handler registration, ClientSettings location, log line formats.
+
 ## Style
 - Friendly, plain-English UI text; Lunar-inspired layout; amber "Pop" accent for primary actions.
 - The user isn't an experienced developer: explain changes simply, and give exact commands to run.

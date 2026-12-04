@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Nimbus.Overlay.KeystrokeOverlay"
+        Title="Nimbus Keystrokes"
+        SystemDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        CanResize="False" SizeToContent="WidthAndHeight">
+
+    <Window.Styles>
+        <Style Selector="Border.key">
+            <Setter Property="Width" Value="54"/>
+            <Setter Property="Height" Value="54"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Background" Value="#B30A0C12"/>
+            <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Styles>
+
+    <LayoutTransformControl Name="Zoom">
+        <Border Name="Root" Padding="6" CornerRadius="12" Background="Transparent">
+            <StackPanel>
+                <!-- Movement -->
+                <StackPanel Name="MovementRows">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Border Name="KeyW" Classes="key"><TextBlock Text="W" Classes="label"/></Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Border Name="KeyA" Classes="key"><TextBlock Text="A" Classes="label"/></Border>
+                        <Border Name="KeyS" Classes="key"><TextBlock Text="S" Classes="label"/></Border>
+                        <Border Name="KeyD" Classes="key"><TextBlock Text="D" Classes="label"/></Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Mouse -->
+                <StackPanel Name="MouseRow" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Border Name="KeyLmb" Classes="key" Width="84">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="LMB" Classes="label" FontSize="14"/>
+                            <TextBlock Name="LmbCps" Text="0 CPS" Classes="label" FontSize="11" FontWeight="SemiBold" Opacity="0.8"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Name="KeyRmb" Classes="key" Width="84">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="RMB" Classes="label" FontSize="14"/>
+                            <TextBlock Name="RmbCps" Text="0 CPS" Classes="label" FontSize="11" FontWeight="SemiBold" Opacity="0.8"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Space -->
+                <Border Name="KeySpace" Classes="key" Width="174" Height="30" HorizontalAlignment="Center">
+                    <Rectangle Width="60" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="White"/>
+                </Border>
+
+                <!-- Shown only while moving -->
+                <TextBlock Name="MoveHint" Text="Drag to move" Foreground="White" FontSize="11"
+                           HorizontalAlignment="Center" Margin="0,4,0,0" IsVisible="False"/>
+            </StackPanel>
+        </Border>
+    </LayoutTransformControl>
+</Window>

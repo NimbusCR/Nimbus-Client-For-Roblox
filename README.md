@@ -69,6 +69,25 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 
 The exe ends up in `bin\Release\net8.0-windows\win-x64\publish\`.
 
+## Mac version
+
+`NimbusMac/` is a separate Mac app (Avalonia instead of WPF) with the same screens and features.
+Differences: no FPS counter (use Roblox's own, Shift+F5), no Windows-only system tweaks or
+renderer choice (Macs always use Metal), and the keystrokes overlay needs Input Monitoring
+permission. Hotkeys are ⌃ Control + ⇧ Shift + O / B / M.
+
+On a Mac with the .NET 8 SDK:
+
+```
+cd NimbusMac
+bash build-mac.sh          # Apple Silicon; "bash build-mac.sh x64" for Intel, "all" for both
+open dist/Nimbus.app
+```
+
+No Mac? On GitHub: Actions → "Build Nimbus for Mac" → Run workflow, then download the zips.
+The app isn't notarized, so the first time: right-click Nimbus.app → Open → Open.
+For auto-update, attach `Nimbus-mac-arm64.zip` and `Nimbus-mac-x64.zip` to the GitHub release.
+
 ## How it works
 
 | Step | What happens |

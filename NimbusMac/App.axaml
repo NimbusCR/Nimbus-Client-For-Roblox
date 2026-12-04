@@ -1,0 +1,297 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Nimbus.App"
+             Name="Nimbus"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://Nimbus/Assets/Icons.axaml"/>
+        </ResourceDictionary.MergedDictionaries>
+
+        <!-- ============ Palette (ThemeManager swaps these live for the seasons) ============ -->
+        <SolidColorBrush x:Key="Bg"        Color="#110E0D"/>
+        <SolidColorBrush x:Key="Panel"     Color="#181412"/>
+        <SolidColorBrush x:Key="Card"      Color="#201A17"/>
+        <SolidColorBrush x:Key="CardHover" Color="#2A221E"/>
+        <SolidColorBrush x:Key="Border"    Color="#362B24"/>
+        <SolidColorBrush x:Key="Text"      Color="#F4EDE7"/>
+        <SolidColorBrush x:Key="SubText"   Color="#A6978B"/>
+        <SolidColorBrush x:Key="Accent"    Color="#8B5CF6"/>
+        <SolidColorBrush x:Key="AccentDim" Color="#3B2F6B"/>
+        <SolidColorBrush x:Key="Warn"      Color="#F5B454"/>
+        <SolidColorBrush x:Key="Good"      Color="#34D399"/>
+        <SolidColorBrush x:Key="Bad"       Color="#F87171"/>
+        <SolidColorBrush x:Key="Online"    Color="#4FA3F7"/>
+        <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#8B5CF6" Offset="0"/>
+            <GradientStop Color="#38BDF8" Offset="1"/>
+        </LinearGradientBrush>
+        <!-- Warm amber, used for Play buttons and "you are here" highlights -->
+        <SolidColorBrush x:Key="Pop"       Color="#FFB547"/>
+        <SolidColorBrush x:Key="PopText"   Color="#1A1005"/>
+        <LinearGradientBrush x:Key="PopGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#FFD15C" Offset="0"/>
+            <GradientStop Color="#FF8A3D" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RailBg" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#4A2314" Offset="0"/>
+            <GradientStop Color="#35180F" Offset="0.5"/>
+            <GradientStop Color="#22110C" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RailLine" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#00E07A3F" Offset="0"/>
+            <GradientStop Color="#CCE07A3F" Offset="0.3"/>
+            <GradientStop Color="#99F2B45C" Offset="0.7"/>
+            <GradientStop Color="#00F2B45C" Offset="1"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="RailHover"    Color="#22FFE2C2"/>
+        <SolidColorBrush x:Key="RailSelected" Color="#33FFB547"/>
+        <SolidColorBrush x:Key="RailIcon"     Color="#D9B9A0"/>
+        <LinearGradientBrush x:Key="NavSelected" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="#2A2150" Offset="0"/>
+            <GradientStop Color="#161A26" Offset="1"/>
+        </LinearGradientBrush>
+
+        <FontFamily x:Key="Mono">Menlo, Monaco, Consolas, monospace</FontFamily>
+
+        <!-- ============ Dark colours for the built-in Fluent controls ============ -->
+        <Color x:Key="SystemAccentColor">#FFB547</Color>
+        <Color x:Key="SystemAccentColorDark1">#E89B2E</Color>
+        <Color x:Key="SystemAccentColorDark2">#C98420</Color>
+        <Color x:Key="SystemAccentColorDark3">#A66A14</Color>
+        <Color x:Key="SystemAccentColorLight1">#FFC46A</Color>
+        <Color x:Key="SystemAccentColorLight2">#FFD48E</Color>
+        <Color x:Key="SystemAccentColorLight3">#FFE3B3</Color>
+
+        <SolidColorBrush x:Key="TextControlBackground" Color="#181412"/>
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#181412"/>
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#181412"/>
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#362B24"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4A3B31"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#8B5CF6"/>
+        <SolidColorBrush x:Key="TextControlForeground" Color="#F4EDE7"/>
+        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#F4EDE7"/>
+        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#F4EDE7"/>
+        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#A6978B"/>
+        <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#A6978B"/>
+        <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#A6978B"/>
+
+        <SolidColorBrush x:Key="ComboBoxBackground" Color="#181412"/>
+        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#201A17"/>
+        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#201A17"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#362B24"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#8B5CF6"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#8B5CF6"/>
+        <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#181412"/>
+        <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#362B24"/>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#2A221E"/>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#3B2F6B"/>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#4A3B80"/>
+
+        <SolidColorBrush x:Key="ToolTipBackground" Color="#201A17"/>
+        <SolidColorBrush x:Key="ToolTipForeground" Color="#F4EDE7"/>
+        <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#362B24"/>
+      </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme/>
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        </Style>
+
+        <!-- ============ Buttons ============ -->
+        <Style Selector="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Name="Content" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pointerover /template/ Border#Bd"><Setter Property="Opacity" Value="0.85"/></Style>
+        <Style Selector="Button:pressed /template/ Border#Bd"><Setter Property="Opacity" Value="0.7"/></Style>
+        <Style Selector="Button:disabled /template/ Border#Bd"><Setter Property="Opacity" Value="0.4"/></Style>
+
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource AccentGradient}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="8,6"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <!-- Big amber call-to-action (PLAY) -->
+        <Style Selector="Button.play">
+            <Setter Property="Background" Value="{DynamicResource PopGradient}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PopText}"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Padding" Value="20,14"/>
+        </Style>
+        <Style Selector="Button.play /template/ Border#Bd">
+            <Setter Property="BoxShadow" Value="0 0 22 0 #59FF8A3D"/>
+        </Style>
+
+        <!-- ============ Left rail icon buttons ============ -->
+        <Style Selector="RadioButton.rail">
+            <Setter Property="Foreground" Value="{DynamicResource RailIcon}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="ToolTip.Placement" Value="Right"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Width="72" Height="52" Background="Transparent">
+                        <Border Name="Marker" Width="4" Height="24" CornerRadius="2" HorizontalAlignment="Left"
+                                Background="{DynamicResource PopGradient}" IsVisible="False"/>
+                        <Border Name="Bd" Width="48" Height="48" CornerRadius="12" Background="Transparent">
+                            <ContentPresenter Content="{TemplateBinding Content}" FontSize="21"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.rail:pointerover">
+            <Setter Property="Foreground" Value="#FFF6EC"/>
+        </Style>
+        <Style Selector="RadioButton.rail:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource RailHover}"/>
+        </Style>
+        <Style Selector="RadioButton.rail:checked">
+            <Setter Property="Foreground" Value="#FFD15C"/>
+        </Style>
+        <Style Selector="RadioButton.rail:checked /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource RailSelected}"/>
+        </Style>
+        <Style Selector="RadioButton.rail:checked /template/ Border#Marker">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+
+        <!-- ============ Toggle switch (CheckBox) ============ -->
+        <Style Selector="CheckBox.switch">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Width="44" Height="24" Background="Transparent">
+                        <Border Name="Track" CornerRadius="12" Background="{DynamicResource Border}"/>
+                        <Ellipse Name="Knob" Width="18" Height="18" Fill="White"
+                                 HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="CheckBox.switch:checked /template/ Border#Track">
+            <Setter Property="Background" Value="{DynamicResource AccentGradient}"/>
+        </Style>
+        <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,3,0"/>
+        </Style>
+        <Style Selector="CheckBox.switch:disabled">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+
+        <!-- ============ Inputs ============ -->
+        <Style Selector="TextBox.search">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinWidth" Value="170"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="MinHeight" Value="6"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="Background" Value="{DynamicResource Border}"/>
+        </Style>
+
+        <!-- ============ Text styles ============ -->
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="FontSize" Value="22"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="17"/>
+        </Style>
+        <Style Selector="TextBlock.group">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
+            <Setter Property="Margin" Value="2,6,0,8"/>
+        </Style>
+        <Style Selector="TextBlock.sub">
+            <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
+        </Style>
+        <Style Selector="TextBlock.rowtitle">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="TextBlock.rowhint">
+            <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- A settings row card -->
+        <Style Selector="Border.row">
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18,14"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Border.row:disabled">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <Style Selector="Border.highlight">
+            <Setter Property="BorderBrush" Value="{DynamicResource Pop}"/>
+        </Style>
+
+        <!-- Rounded picture holders (game icons, headshots) -->
+        <Style Selector="Border.pic">
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource Panel}"/>
+        </Style>
+    </Application.Styles>
+</Application>

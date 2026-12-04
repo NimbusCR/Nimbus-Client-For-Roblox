@@ -1,0 +1,489 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ail="using:AsyncImageLoader"
+        xmlns:local="using:Nimbus.Views"
+        x:Class="Nimbus.Views.ShellWindow"
+        Title="Nimbus" Width="1240" Height="780" MinWidth="980" MinHeight="600"
+        Icon="avares://Nimbus/Assets/nimbus.png"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg}">
+
+    <Window.Styles>
+        <!-- status pill -->
+        <Style Selector="Ellipse#StatusDot"><Setter Property="Fill" Value="{DynamicResource SubText}"/></Style>
+        <Style Selector="Ellipse#StatusDot.running"><Setter Property="Fill" Value="{DynamicResource Good}"/></Style>
+        <Style Selector="TextBlock#StatusText"><Setter Property="Foreground" Value="{DynamicResource SubText}"/></Style>
+        <Style Selector="TextBlock#StatusText.running"><Setter Property="Foreground" Value="{DynamicResource Good}"/></Style>
+
+        <!-- quick play tiles -->
+        <Style Selector="Border.q"><Setter Property="BorderBrush" Value="Transparent"/></Style>
+        <Style Selector="Border.q:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource Pop}"/></Style>
+
+        <!-- tweak cards -->
+        <Style Selector="Border.tweak.active"><Setter Property="BorderBrush" Value="{DynamicResource Pop}"/></Style>
+
+        <!-- music status -->
+        <Style Selector="TextBlock.musicstatus"><Setter Property="Foreground" Value="{DynamicResource SubText}"/></Style>
+        <Style Selector="TextBlock.musicstatus.error"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,*">
+
+        <!-- ================= Rail background + glowing divider ================= -->
+        <Border Grid.RowSpan="2" Background="{DynamicResource RailBg}"/>
+        <Border Name="RailLine" Grid.RowSpan="2" Width="1.5" HorizontalAlignment="Right" Background="{DynamicResource RailLine}"/>
+
+        <!-- ================= Falling leaves (behind everything else) ================= -->
+        <local:LeavesBackground Name="Leaves" Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False"
+                                IsVisible="{Binding LeavesEnabled}"/>
+
+        <!-- ================= Icon rail ================= -->
+        <DockPanel Grid.RowSpan="2" Margin="0,16,0,14">
+            <Image DockPanel.Dock="Top" Source="avares://Nimbus/Assets/nimbus.png" Width="42" Height="42" Margin="0,0,0,22"
+                   RenderOptions.BitmapInterpolationMode="HighQuality" ToolTip.Tip="Nimbus"/>
+
+            <StackPanel DockPanel.Dock="Bottom">
+                <RadioButton Name="NavSettings" Classes="rail" GroupName="Nav" ToolTip.Tip="Settings"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.Settings}" Width="22" Height="22"/>
+                </RadioButton>
+                <TextBlock Name="VersionLabel" Text="v0.6" FontSize="11" Foreground="{DynamicResource RailIcon}" Opacity="0.7"
+                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+            </StackPanel>
+
+            <StackPanel>
+                <RadioButton Name="NavHome" Classes="rail" GroupName="Nav" IsChecked="True" ToolTip.Tip="Home"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.Home}" Width="22" Height="22"/>
+                </RadioButton>
+                <RadioButton Name="NavFriends" Classes="rail" GroupName="Nav" ToolTip.Tip="Friends &amp; avatar"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.People}" Width="22" Height="22"/>
+                </RadioButton>
+                <RadioButton Name="NavStats" Classes="rail" GroupName="Nav" ToolTip.Tip="Play time"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.Chart}" Width="22" Height="22"/>
+                </RadioButton>
+                <RadioButton Name="NavTweaks" Classes="rail" GroupName="Nav" ToolTip.Tip="Tweaks"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.Flash}" Width="22" Height="22"/>
+                </RadioButton>
+                <RadioButton Name="NavMods" Classes="rail" GroupName="Nav" ToolTip.Tip="Mods"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.Brush}" Width="22" Height="22"/>
+                </RadioButton>
+                <RadioButton Name="NavOverlay" Classes="rail" GroupName="Nav" ToolTip.Tip="Customizations"
+                             IsCheckedChanged="Nav_Changed">
+                    <PathIcon Data="{StaticResource Icon.Keyboard}" Width="22" Height="22"/>
+                </RadioButton>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ================= Top bar: Quick Play ================= -->
+        <Border Name="TopBar" Grid.Column="1" Margin="0,14,20,14" Background="{DynamicResource Panel}" CornerRadius="14"
+                BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="16,8">
+            <DockPanel>
+                <!-- right side: music + status + open roblox -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Name="MusicButton" Classes="ghost" Margin="0,0,6,0" Padding="10,7"
+                            ToolTip.Tip="{Binding MusicTooltip}" Click="Music_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Data="{StaticResource Icon.Music}" Width="13" Height="13" Foreground="{DynamicResource Pop}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <PathIcon Data="{Binding MusicGlyph, Converter={x:Static local:IconConverter.Instance}}" Width="12" Height="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Background="{DynamicResource Card}" CornerRadius="10" Padding="12,7" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Name="StatusText" Text="Roblox closed" FontSize="12" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Classes="accent" Padding="16,9" Click="Launch_Click" ToolTip.Tip="Open the Roblox app">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Data="{StaticResource Icon.Game}" Width="14" Height="14" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Open Roblox" Foreground="White" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- left side: quick play -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource Icon.Grid}" Width="14" Height="14" Foreground="{DynamicResource Pop}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="QUICK PLAY" FontWeight="Black" FontSize="13" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="26" Fill="{DynamicResource Border}" Margin="16,0,12,0"/>
+
+                    <TextBlock Text="Favorite or play a game and it shows up here." Foreground="{DynamicResource SubText}"
+                               FontSize="12" VerticalAlignment="Center" IsVisible="{Binding !HasQuickPlay}"/>
+
+                    <ItemsControl ItemsSource="{Binding QuickPlay}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="q" Width="42" Height="42" CornerRadius="10" Margin="4,0" Cursor="Hand"
+                                        Background="{DynamicResource Card}" BorderThickness="2"
+                                        ToolTip.Tip="{Binding Name, StringFormat='Play {0}'}" Tapped="QuickPlay_Tapped">
+                                    <Border Classes="pic" CornerRadius="8">
+                                        <Image ail:ImageLoader.Source="{Binding IconUrl}" Stretch="UniformToFill"/>
+                                    </Border>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= Pages ================= -->
+        <local:HomeView Name="HomePage" Grid.Column="1" Grid.Row="1"/>
+        <local:FriendsView Name="FriendsPage" Grid.Column="1" Grid.Row="1" IsVisible="False"/>
+        <local:StatsView Name="StatsPage" Grid.Column="1" Grid.Row="1" IsVisible="False"/>
+        <local:ModsView Name="ModsPage" Grid.Column="1" Grid.Row="1" IsVisible="False"/>
+        <local:OverlayView Name="OverlayPage" Grid.Column="1" Grid.Row="1" IsVisible="False"/>
+
+        <!-- Tweaks page -->
+        <Grid Name="TweaksPage" Grid.Column="1" Grid.Row="1" Margin="24,6,24,0" IsVisible="False" RowDefinitions="Auto,Auto,*">
+            <StackPanel>
+                <TextBlock Text="TWEAKS" Classes="heading"/>
+                <TextBlock Classes="sub" Margin="0,4,0,0"
+                           Text="{Binding ActiveSummary, StringFormat='{}{0} · applies the next time Roblox starts'}"/>
+            </StackPanel>
+
+            <DockPanel Grid.Row="1" Margin="0,16,0,14">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Classes="ghost" Click="ImportCode_Click" ToolTip.Tip="Paste a friend's NIMBUS- code">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Data="{StaticResource Icon.Download}" Width="11" Height="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Import code"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Click="ShareCode_Click" ToolTip.Tip="Copy your tweaks as a code">
+                        <StackPanel Orientation="Horizontal">
+                            <PathIcon Data="{StaticResource Icon.Share}" Width="11" Height="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Share code"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Content="Reset all" Classes="ghost" Click="Reset_Click"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="PRESETS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}"
+                               VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <ItemsControl ItemsSource="{Binding PresetNames}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Margin="0,0,8,0" Click="Preset_Click"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </DockPanel>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Categories}" Margin="0,0,0,24">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,18">
+                                <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Bold"
+                                           Foreground="{DynamicResource SubText}" Margin="2,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding Tweaks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Classes="tweak" Classes.active="{Binding IsActive}" Background="{DynamicResource Card}"
+                                                    CornerRadius="12" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                                                    Padding="18,14" Margin="0,0,0,8">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel Margin="0,0,20,0">
+                                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                                                   Foreground="{DynamicResource SubText}" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Warning, StringFormat='⚠ {0}'}"
+                                                                   Foreground="{DynamicResource Warn}" FontSize="12" Margin="0,5,0,0"
+                                                                   TextWrapping="Wrap" IsVisible="{Binding HasWarning}"/>
+                                                    </StackPanel>
+
+                                                    <CheckBox Grid.Column="1" Classes="switch" VerticalAlignment="Center"
+                                                              IsChecked="{Binding IsOn, Mode=TwoWay}" IsVisible="{Binding IsToggle}"/>
+                                                    <ComboBox Grid.Column="1" VerticalAlignment="Center"
+                                                              ItemsSource="{Binding OptionLabels}"
+                                                              SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                                                              IsVisible="{Binding IsChoice}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Settings page -->
+        <ScrollViewer Name="SettingsPage" Grid.Column="1" Grid.Row="1" IsVisible="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,6,24,24">
+                <TextBlock Text="SETTINGS" Classes="heading" Margin="0,0,0,18"/>
+
+                <!-- General / gameplay / hotkeys / maintenance -->
+                <StackPanel Name="GeneralSettings" Margin="0,0,0,14">
+                    <TextBlock Text="APP" Classes="group"/>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}" VerticalAlignment="Center"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Theme" Classes="rowtitle"/>
+                                <TextBlock Text="Spring blossoms, Summer fireflies, Autumn leaves or Winter snow. Auto follows the calendar." Classes="rowhint"/>
+                                <Button Classes="play" Padding="14,6" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                        IsVisible="{Binding ThemeNeedsRestart}" Click="RestartTheme_Click">
+                                    <TextBlock Text="RESTART TO FINISH SWITCHING" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="11"/>
+                                </Button>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding CloseToTray, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Keep Nimbus in the menu bar" Classes="rowtitle"/>
+                                <TextBlock Text="Closing the window keeps Nimbus running with an icon in the menu bar at the top of your screen, so Quick Play, hotkeys, friend alerts, Discord status and play-time tracking keep working. Click the icon for Quick Play or Quit." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Open at login" Classes="rowtitle"/>
+                                <TextBlock Text="Starts quietly in the menu bar when you log in to your Mac." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="GAMEPLAY" Classes="group"/>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding MultiInstance, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Multiple Roblox windows" Classes="rowtitle"/>
+                                <TextBlock Text="Run alts side by side: each launch opens a new copy of Roblox. Roblox could change this at any time." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <StackPanel>
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding DiscordStatus, Mode=TwoWay}"/>
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="Discord status" Classes="rowtitle"/>
+                                    <TextBlock Text="Shows &quot;Playing Adopt Me!&quot; with the game icon, time played and server region on your Discord profile. Needs the Discord app open." Classes="rowhint"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="DISCORD APPLICATION ID" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}" Margin="2,12,0,6"/>
+                            <TextBox Classes="search" Watermark="Paste your Application ID"
+                                     Text="{Binding DiscordClientId, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBlock Foreground="{DynamicResource Warn}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"
+                                       IsVisible="{Binding DiscordNeedsSetup}"
+                                       Text="One-time setup: go to discord.com/developers/applications → New Application → name it &quot;Nimbus&quot; (that's the name Discord shows) → copy the Application ID here."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <ComboBox DockPanel.Dock="Right" Width="210" VerticalAlignment="Center"
+                                      ItemsSource="{Binding DailyLimitLabels}" SelectedIndex="{Binding DailyLimitIndex, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Daily play-time goal" Classes="rowtitle"/>
+                                <TextBlock Text="A friendly popup when you've played this much today. It's only a reminder: Roblox keeps running." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row" IsEnabled="{Binding HasDailyLimit}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding DailyLimitHeadsUp, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Heads-up 10 minutes before" Classes="rowtitle"/>
+                                <TextBlock Text="Also remind you when you're 10 minutes away from your goal." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <ComboBox DockPanel.Dock="Right" Width="210" VerticalAlignment="Center"
+                                      ItemsSource="{Binding JoinModeLabels}" SelectedIndex="{Binding JoinModeIndex, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="When I press Play, join" Classes="rowtitle"/>
+                                <TextBlock Text="Which server every Play button picks: lowest ping, fewest players, most players, and more. Ping is the average ping of the players already in that server, as Roblox reports it." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding RegionToast, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Show server location" Classes="rowtitle"/>
+                                <TextBlock Text="A small &quot;Connected to Toronto, Ontario, CA&quot; popup when you join a server." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding FriendNotifications, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Friend notifications" Classes="rowtitle"/>
+                                <TextBlock Text="&quot;Alex just started playing — Join?&quot; Needs your username in the Friends tab. Checked about once a minute." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding FriendNotificationsFavoritesOnly, Mode=TwoWay}"/>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Only for favourite friends" Classes="rowtitle"/>
+                                <TextBlock Text="Only get &quot;started playing&quot; alerts for friends you've starred in the Friends tab." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="HOTKEYS" Classes="group"/>
+                    <Border Classes="row">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding HotkeyList}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3">
+                                            <Border DockPanel.Dock="Left" Background="{DynamicResource Panel}" CornerRadius="6" Padding="8,3" Margin="0,0,12,0" MinWidth="200">
+                                                <TextBlock Text="{Binding Keys}" FontFamily="Menlo, Consolas, monospace" FontSize="12" Foreground="{DynamicResource Pop}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Name="HotkeyHint" Classes="rowhint" Margin="0,8,0,0"
+                                       Text="Works everywhere, even inside Roblox. Inside Nimbus, ⌘K jumps to search."/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="MAINTENANCE" Classes="group"/>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="accent" VerticalAlignment="Center" Click="FixRoblox_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{StaticResource Icon.Wrench}" Width="14" Height="14" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Fix Roblox" Foreground="White" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Roblox crashing or won't open?" Classes="rowtitle"/>
+                                <TextBlock Text="Closes Roblox, wipes its install and cache, and downloads a fresh copy. Your tweaks, mods and settings are kept." Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="row">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Check for updates" Classes="ghost" Margin="0,0,6,0" Click="CheckUpdates_Click"/>
+                                <Button Classes="play" Padding="16,8" Click="InstallUpdate_Click" IsVisible="{Binding UpdateAvailable}">
+                                    <TextBlock Text="UPDATE NOW" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="12"/>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="{Binding VersionText}" Classes="rowtitle"/>
+                                <TextBlock Text="{Binding UpdateStatus}" Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Ambience: music + leaves -->
+                <StackPanel Name="AmbienceSettings" Margin="0,0,0,14">
+                    <TextBlock Text="AMBIENCE" Classes="group"/>
+
+                    <Border Classes="row">
+                        <StackPanel>
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding MusicEnabled, Mode=TwoWay}"/>
+                                <StackPanel>
+                                    <TextBlock Text="Background music" Classes="rowtitle"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <TextBlock Text="Now playing: " Foreground="{DynamicResource SubText}"/>
+                                        <TextBlock Text="{Binding TrackName}" Foreground="{DynamicResource Pop}"/>
+                                    </StackPanel>
+                                    <TextBlock Classes="musicstatus" Classes.error="{Binding HasMusicError}"
+                                               Text="{Binding MusicStatus}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <DockPanel Margin="0,14,0,0">
+                                <PathIcon Data="{StaticResource Icon.Volume}" Width="14" Height="14" Foreground="{DynamicResource SubText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="14,0,0,0">
+                                    <Button Content="Use Maple Drift" Classes="ghost" Margin="0,0,6,0"
+                                            IsEnabled="{Binding IsCustomTrack}" Click="DefaultMusic_Click"/>
+                                    <Button Content="Choose my own..." Click="ChooseMusic_Click"/>
+                                </StackPanel>
+                                <Slider Minimum="0" Maximum="1" VerticalAlignment="Center" HorizontalAlignment="Left" Width="260"
+                                        Value="{Binding Volume, Mode=TwoWay}" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                            </DockPanel>
+
+                            <DockPanel Margin="0,14,0,0">
+                                <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding PauseWhilePlaying, Mode=TwoWay}"/>
+                                <TextBlock Text="Fade out while I'm in a Roblox game" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="row">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Classes="switch" IsChecked="{Binding LeavesEnabled, Mode=TwoWay}"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding ParticleTitle}" Classes="rowtitle"/>
+                                <TextBlock Text="{Binding ParticleHint}" Classes="rowhint"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Text="LAUNCHER" Classes="group"/>
+
+                <Border Classes="row">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Margin="0,0,20,0">
+                            <TextBlock Text="Use Nimbus when I click Play on roblox.com" Classes="rowtitle"/>
+                            <TextBlock Classes="rowhint"
+                                       Text="Your tweaks, mods and overlay only apply when Roblox is started through Nimbus. Turn this off to go back to the normal Roblox app."/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding IsDefaultLauncher, Mode=TwoWay}"/>
+                    </Grid>
+                </Border>
+
+                <Border Classes="row">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Show in Finder" VerticalAlignment="Center" Click="OpenFolder_Click"/>
+                        <StackPanel>
+                            <TextBlock Text="Roblox version" Classes="rowtitle"/>
+                            <TextBlock Text="{Binding InstalledVersion}" Classes="rowhint"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Classes="row">
+                    <StackPanel>
+                        <TextBlock Text="Generated FastFlags" Classes="rowtitle"/>
+                        <TextBlock Text="What your tweaks turn into. Written to ClientAppSettings.json at launch."
+                                   Classes="rowhint" Margin="0,3,0,10"/>
+                        <TextBox Text="{Binding FlagsPreview, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                                 FontFamily="Menlo, Consolas, monospace" FontSize="12" MinHeight="120"
+                                 Background="{DynamicResource Panel}" Foreground="{DynamicResource Text}"
+                                 BorderBrush="{DynamicResource Border}" Padding="10" TextWrapping="NoWrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ================= Server browser (overlay) ================= -->
+        <local:GameDetailsView Name="GamePanel" Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="False"/>
+    </Grid>
+</Window>
