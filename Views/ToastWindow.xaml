@@ -6,8 +6,8 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
         Opacity="0">
 
-    <Border Margin="10" Background="{StaticResource Panel}" CornerRadius="14" Padding="14"
-            BorderBrush="{StaticResource Border}" BorderThickness="1">
+    <Border Margin="10" Background="{DynamicResource Panel}" CornerRadius="14" Padding="14"
+            BorderBrush="{DynamicResource Border}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.5"/>
         </Border.Effect>
@@ -19,7 +19,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- image (game icon / friend headshot) or the Nimbus logo -->
-            <Border Width="46" Height="46" CornerRadius="10" Background="{StaticResource Card}" Margin="0,0,12,0" VerticalAlignment="Top">
+            <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource Card}" Margin="0,0,12,0" VerticalAlignment="Top">
                 <Border x:Name="ImageBox" CornerRadius="10">
                     <Border.Background>
                         <ImageBrush x:Name="ImageFill" Stretch="UniformToFill"/>
@@ -29,10 +29,10 @@
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock x:Name="TitleText" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
-                <TextBlock x:Name="MessageText" Foreground="{StaticResource SubText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                <TextBlock x:Name="MessageText" Foreground="{DynamicResource SubText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 <Button x:Name="ActionButton" Style="{StaticResource PlayButton}" Padding="14,6" Margin="0,10,0,0"
                         HorizontalAlignment="Left" Visibility="Collapsed" Click="Action_Click">
-                    <TextBlock x:Name="ActionText" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="12"/>
+                    <TextBlock x:Name="ActionText" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="12"/>
                 </Button>
             </StackPanel>
 

@@ -60,6 +60,12 @@ public partial class ShellWindow : Window
         FriendsPage.DataContext = _friends;
         StatsPage.DataContext = _stats;
         OverlayPage.DataContext = new OverlayViewModel(settings);
+        OverlayPage.ThemesSection.DataContext = new ThemesViewModel(settings);
+
+        // ---- background picture ----
+        ShowBackgroundPicture();
+        ThemeManager.BackgroundChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(ShowBackgroundPicture);
+        ThemeManager.Changed += () => Avalonia.Threading.Dispatcher.UIThread.Post(ShowBackgroundPicture); // the dimming uses the theme's colour
 
         // ---- music + leaves ----
         _music = new MusicPlayer(settings);
@@ -622,6 +628,43 @@ public partial class ShellWindow : Window
     }
 
     private void RestartTheme_Click(object? sender, RoutedEventArgs e) => App.Restart();
+
+    private string? _shownBackground;
+
+    /// <summary>Shows (or hides) the picture chosen in Customizations, dimmed with the theme's colour.</summary>
+    private void ShowBackgroundPicture()
+    {
+        var path = _settings.BackgroundImage;
+        if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+        {
+            (BackgroundPicture.Source as IDisposable)?.Dispose();
+            BackgroundPicture.Source = null;
+            _shownBackground = null;
+            BackgroundPicture.IsVisible = BackgroundDim.IsVisible = false;
+            return;
+        }
+        try
+        {
+            if (_shownBackground != path)
+            {
+                using var stream = System.IO.File.OpenRead(path);
+                // Big photos would otherwise eat memory; 2560 px wide is plenty for a window.
+                var bitmap = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream, 2560);
+                (BackgroundPicture.Source as IDisposable)?.Dispose();
+                BackgroundPicture.Source = bitmap;
+                _shownBackground = path;
+            }
+            // Brightness 1 = no dimming; lower values lay more of the theme's background colour on top.
+            BackgroundDim.Background = new Avalonia.Media.SolidColorBrush(ThemeManager.C(ThemeManager.Info.Palette.Bg));
+            BackgroundDim.Opacity = 1 - Math.Clamp(_settings.BackgroundBrightness, 0.1, 1.0);
+            BackgroundPicture.IsVisible = BackgroundDim.IsVisible = true;
+        }
+        catch (Exception ex)
+        {
+            Paths.Log($"Couldn't show background picture: {ex.Message}");
+            BackgroundPicture.IsVisible = BackgroundDim.IsVisible = false;
+        }
+    }
 
     private async void CheckUpdates_Click(object? sender, RoutedEventArgs e) => await _general.CheckForUpdatesAsync();
 

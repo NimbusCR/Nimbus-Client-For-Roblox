@@ -2,20 +2,116 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Nimbus.Views.OverlayView">
 
+    <UserControl.Styles>
+        <!-- A theme card: a little preview of the theme's colours. -->
+        <Style Selector="Button.themecard">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.themecard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.themecard:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.themeframe">
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+        <Style Selector="Button.themecard:pointerover Border.themeframe">
+            <Setter Property="Background" Value="{DynamicResource CardHover}"/>
+        </Style>
+        <Style Selector="Border.themeframe.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource Pop}"/>
+        </Style>
+    </UserControl.Styles>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,6,24,24">
             <TextBlock Text="CUSTOMIZATIONS" Classes="heading"/>
             <TextBlock TextWrapping="Wrap" Classes="sub" Margin="0,4,0,18"
-                       Text="Extras that sit on top of the game, even when Roblox is full screen."/>
+                       Text="Make Nimbus look the way you like, and add extras that sit on top of the game."/>
 
-            <!-- ============ FPS: Roblox has its own on Mac ============ -->
+            <!-- ============ Themes ============ -->
+            <StackPanel Name="ThemesSection">
+                <TextBlock Text="THEMES" Classes="group" Margin="2,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding Cards}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Classes="themecard" Width="176" Margin="0,0,8,8"
+                                    Click="ThemeCard_Click" ToolTip.Tip="{Binding Tagline}">
+                                <Border Classes="themeframe" Classes.selected="{Binding IsSelected}">
+                                    <StackPanel>
+                                        <Border Height="64" CornerRadius="9" Background="{Binding Swatch}">
+                                            <Grid Margin="10">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                                    <Ellipse Width="16" Height="16" Fill="{Binding Accent}"/>
+                                                    <Ellipse Width="16" Height="16" Fill="{Binding Glow}" Margin="-5,0,0,0"/>
+                                                </StackPanel>
+                                                <Border Width="44" Height="8" CornerRadius="4" Background="{Binding Ink}" Opacity="0.35"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                                                <Border Width="28" Height="8" CornerRadius="4" Background="{Binding Ink}" Opacity="0.2"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,13,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="6,7,6,0" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Tagline}" FontSize="11" Classes="sub"
+                                                   Margin="6,1,6,5" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="BACKGROUND PICTURE" Classes="group" Margin="2,10,0,8"/>
+                <Border Classes="row">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Remove" Classes="ghost" Margin="0,0,6,0" Click="RemoveBackground_Click"
+                                    IsVisible="{Binding HasBackground}"/>
+                            <Button Content="Choose picture..." Classes="accent" Click="ChooseBackground_Click"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Your own background" Classes="rowtitle"/>
+                            <TextBlock Text="{Binding BackgroundStatus}" Classes="rowhint"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Classes="row" IsVisible="{Binding HasBackground}">
+                    <DockPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="10" Maximum="100" VerticalAlignment="Center"
+                                Value="{Binding Brightness, Mode=TwoWay}" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Picture brightness" FontWeight="SemiBold"/>
+                            <TextBlock Text="Lower it if text is hard to read on top of your picture." Classes="sub" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+
+            <TextBlock TextWrapping="Wrap" Classes="sub" Margin="2,18,0,12"
+                       Text="The extras below sit on top of the game, even when Roblox is full screen."/>
+
+            <!-- ============ FPS: Apple's Metal Performance HUD ============ -->
             <TextBlock Text="FPS COUNTER" Classes="group" Margin="2,0,0,8"/>
             <Border Classes="row">
-                <StackPanel>
-                    <TextBlock Text="Use Roblox's built-in FPS counter" Classes="rowtitle"/>
-                    <TextBlock Classes="rowhint"
-                               Text="macOS doesn't let other apps count a game's frames without hooking into it, which Nimbus never does. Inside Roblox, press Shift + F5 (on a MacBook: Shift + fn + F5) to show its own FPS and stats."/>
-                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="Show FPS counter" Classes="rowtitle"/>
+                        <TextBlock Classes="rowhint"
+                                   Text="Shows your real frame rate in a corner of the game using Apple's own performance display (macOS 13 or newer). Starts with Roblox, so close Roblox and press Play in Nimbus after switching it on. Tip: 1000 ÷ the GPU time (ms) is roughly how many FPS your Mac could reach without the cap."/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding ShowFps, Mode=TwoWay}"/>
+                </Grid>
             </Border>
 
             <!-- ============ Keystrokes ============ -->

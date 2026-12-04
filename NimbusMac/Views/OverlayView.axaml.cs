@@ -1,5 +1,9 @@
+using System;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Nimbus.Services;
 using Nimbus.ViewModels;
 
 namespace Nimbus.Views;
@@ -32,4 +36,40 @@ public partial class OverlayView : UserControl
     {
         if (DataContext is OverlayViewModel vm) vm.ResetPosition();
     }
+
+    // ---------------- Themes ----------------
+
+    private ThemesViewModel? Themes => ThemesSection.DataContext as ThemesViewModel;
+
+    private void ThemeCard_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is ThemeCard card) Themes?.Select(card.Name);
+    }
+
+    private async void ChooseBackground_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not { } top || Themes is not { } themes) return;
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choose a background picture",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("Pictures") { Patterns = new[] { "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp" } },
+            },
+        });
+        if (files.FirstOrDefault()?.TryGetLocalPath() is not { } path) return;
+
+        try
+        {
+            themes.ChooseBackground(path);
+        }
+        catch (Exception ex)
+        {
+            Paths.Log($"Couldn't set background picture: {ex.Message}");
+            await PromptWindow.Tell(top as Window, "Nimbus", $"Nimbus couldn't use that picture: {ex.Message}");
+        }
+    }
+
+    private void RemoveBackground_Click(object? sender, RoutedEventArgs e) => Themes?.RemoveBackground();
 }

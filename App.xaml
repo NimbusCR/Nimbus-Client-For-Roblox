@@ -52,15 +52,15 @@
         </LinearGradientBrush>
 
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
         </Style>
 
         <!-- Dark tooltips. Windows' default tooltip is white, and our text is light, so it was unreadable. -->
         <Style TargetType="ToolTip">
-            <Setter Property="Background" Value="{StaticResource Card}"/>
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12"/>
@@ -81,9 +81,9 @@
 
         <!-- ============ Buttons ============ -->
         <Style x:Key="BaseButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
-            <Setter Property="Background" Value="{StaticResource Card}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
             <Setter Property="Padding" Value="14,8"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -120,7 +120,7 @@
 
         <!-- Sidebar nav (RadioButton styled as a tab) -->
         <Style x:Key="NavButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource SubText}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,2"/>
@@ -132,11 +132,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Card}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Card}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource NavSelected}"/>
-                                <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -151,7 +151,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <Grid Width="44" Height="24" Background="Transparent">
-                            <Border x:Name="Track" CornerRadius="12" Background="{StaticResource Border}"/>
+                            <Border x:Name="Track" CornerRadius="12" Background="{DynamicResource Border}"/>
                             <Ellipse x:Name="Knob" Width="18" Height="18" Fill="White"
                                      HorizontalAlignment="Left" Margin="3,0,0,0"/>
                         </Grid>
@@ -172,10 +172,10 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+                        <Border x:Name="Bd" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}"
                                 BorderThickness="1" CornerRadius="8">
                             <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
-                                  Data="M0,0 L4,4 L8,0" Stroke="{StaticResource SubText}" StrokeThickness="1.5"/>
+                                  Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource SubText}" StrokeThickness="1.5"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -188,7 +188,7 @@
         </Style>
 
         <Style TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
@@ -197,7 +197,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CardHover}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHover}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentDim}"/>
@@ -209,7 +209,7 @@
         </Style>
 
         <Style TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="Width" Value="170"/>
             <Setter Property="Height" Value="32"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -223,7 +223,7 @@
                                               Content="{TemplateBinding SelectionBoxItem}"/>
                             <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
                                    AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-                                <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+                                <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}"
                                         BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,4,0,0"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                         MaxHeight="300">
@@ -240,9 +240,9 @@
 
         <!-- Big amber call-to-action (PLAY) -->
         <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-            <Setter Property="Background" Value="{StaticResource PopGradient}"/>
+            <Setter Property="Background" Value="{DynamicResource PopGradient}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource PopText}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PopText}"/>
             <Setter Property="FontWeight" Value="Black"/>
             <Setter Property="FontSize" Value="17"/>
             <Setter Property="Padding" Value="20,14"/>
@@ -255,7 +255,7 @@
 
         <!-- Square icon button used in the left rail -->
         <Style x:Key="RailButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource RailIcon}"/>
+            <Setter Property="Foreground" Value="{DynamicResource RailIcon}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,4"/>
             <Setter Property="ToolTipService.Placement" Value="Right"/>
@@ -264,7 +264,7 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Grid Width="72" Height="52" Background="Transparent">
                             <Border x:Name="Marker" Width="4" Height="24" CornerRadius="2" HorizontalAlignment="Left"
-                                    Background="{StaticResource PopGradient}" Visibility="Hidden"/>
+                                    Background="{DynamicResource PopGradient}" Visibility="Hidden"/>
                             <Border x:Name="Bd" Width="48" Height="48" CornerRadius="12" Background="Transparent">
                                 <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{StaticResource Icons}" FontSize="20"
                                            Foreground="{TemplateBinding Foreground}"
@@ -273,11 +273,11 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource RailHover}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RailHover}"/>
                                 <Setter Property="Foreground" Value="#FFF6EC"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource RailSelected}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RailSelected}"/>
                                 <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="#FFD15C"/>
                             </Trigger>
@@ -289,36 +289,36 @@
 
         <!-- Page headings: bold + uppercase look -->
         <Style x:Key="Heading" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontWeight" Value="Black"/>
             <Setter Property="FontSize" Value="22"/>
         </Style>
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="15"/>
         </Style>
 
         <Style TargetType="Slider">
-            <Setter Property="Foreground" Value="{StaticResource Pop}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Pop}"/>
         </Style>
 
         <!-- Search box with placeholder (placeholder text goes in Tag) -->
         <Style x:Key="SearchBox" TargetType="TextBox">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+                        <Border x:Name="Bd" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}"
                                 BorderThickness="1" CornerRadius="10" Padding="14,0">
                             <Grid>
                                 <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" VerticalAlignment="Center"
-                                           Foreground="{StaticResource SubText}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                                           Foreground="{DynamicResource SubText}" Visibility="Collapsed" IsHitTestVisible="False"/>
                                 <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
@@ -345,7 +345,7 @@
         <Style TargetType="ProgressBar">
             <Setter Property="Height" Value="6"/>
             <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-            <Setter Property="Background" Value="{StaticResource Border}"/>
+            <Setter Property="Background" Value="{DynamicResource Border}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 

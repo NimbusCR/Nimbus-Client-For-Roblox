@@ -5,12 +5,14 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using Nimbus.Services;
 using Path = System.Windows.Shapes.Path;
 
 namespace Nimbus.Views;
 
 /// <summary>
-/// Slow, faint autumn leaves drifting down behind the UI. Animations run on WPF's render
+/// The theme's particles (leaves, petals, snow, fireflies, embers, hearts, rain or stars) drifting
+/// behind the UI. Animations run on WPF's render
 /// thread, so the cost is tiny; it can be switched off in Settings.
 /// </summary>
 public sealed class LeavesBackground : Canvas
@@ -19,6 +21,16 @@ public sealed class LeavesBackground : Canvas
     private const int SnowCount = 42;
     private const int PetalCount = 22;
     private const int FireflyCount = 26;
+    private const int EmberCount = 34;
+    private const int HeartCount = 20;
+    private const int RainCount = 70;
+    private const int StarCount = 80;
+
+    // A heart and a four-pointed sparkle, both in a 20x20 box.
+    private static readonly Geometry Heart = Geometry.Parse(
+        "M10,18 C10,18 1,12 1,6.5 C1,3.5 3.5,1 6.5,1 C8.2,1 9.4,2 10,3.2 C10.6,2 11.8,1 13.5,1 C16.5,1 19,3.5 19,6.5 C19,12 10,18 10,18 Z");
+    private static readonly Geometry Sparkle = Geometry.Parse(
+        "M10,0 L11.8,8.2 L20,10 L11.8,11.8 L10,20 L8.2,11.8 L0,10 L8.2,8.2 Z");
 
     // A cherry-blossom petal with the little notch at the tip.
     private static readonly Geometry Petal = Geometry.Parse(
@@ -75,13 +87,174 @@ public sealed class LeavesBackground : Canvas
         Clear();
         if (!IsVisible || ActualWidth < 50 || ActualHeight < 50) return;
 
-        switch (Nimbus.Services.ThemeManager.Current)
+        var theme = Nimbus.Services.ThemeManager.Info;
+        _colors = theme.ParticleColors.Length > 0
+            ? Array.ConvertAll(theme.ParticleColors, Nimbus.Services.ThemeManager.C)
+            : PetalColors;
+
+        switch (theme.Particles)
         {
-            case "Winter": for (int i = 0; i < SnowCount; i++) AddSnow(); break;
-            case "Spring": for (int i = 0; i < PetalCount; i++) AddPetal(); break;
-            case "Summer": for (int i = 0; i < FireflyCount; i++) AddFirefly(); break;
+            case ParticleStyle.Snow: for (int i = 0; i < SnowCount; i++) AddSnow(); break;
+            case ParticleStyle.Petals: for (int i = 0; i < PetalCount; i++) AddPetal(); break;
+            case ParticleStyle.Fireflies: for (int i = 0; i < FireflyCount; i++) AddFirefly(); break;
+            case ParticleStyle.Embers: for (int i = 0; i < EmberCount; i++) AddEmber(); break;
+            case ParticleStyle.Hearts: for (int i = 0; i < HeartCount; i++) AddHeart(); break;
+            case ParticleStyle.Rain: for (int i = 0; i < RainCount; i++) AddRain(); break;
+            case ParticleStyle.Stars: for (int i = 0; i < StarCount; i++) AddStar(); break;
             default: for (int i = 0; i < LeafCount; i++) AddLeaf(); break;
         }
+    }
+
+    /// <summary>The current theme's particle colours.</summary>
+    private Color[] _colors = PetalColors;
+
+    private Color PickColor() => _colors[_rng.Next(_colors.Length)];
+
+    /// <summary>A soft round glow: bright centre fading to transparent (cheaper than a blur effect).</summary>
+    private static RadialGradientBrush GlowBrush(Color c)
+    {
+        var brush = new RadialGradientBrush();
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF,
+            (byte)((c.R + 255 * 2) / 3), (byte)((c.G + 255 * 2) / 3), (byte)((c.B + 255 * 2) / 3)), 0.0));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xCC, c.R, c.G, c.B), 0.25));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, c.R, c.G, c.B), 1.0));
+        brush.Freeze();
+        return brush;
+    }
+
+    private void AddEmber()
+    {
+        double size = 4 + _rng.NextDouble() * 9;
+        var ember = new Ellipse { Width = size, Height = size, Fill = GlowBrush(PickColor()), Opacity = 0 };
+        var sway = new TranslateTransform();
+        var rise = new TranslateTransform();
+        ember.RenderTransform = new TransformGroup { Children = { sway, rise } };
+
+        SetLeft(ember, _rng.NextDouble() * ActualWidth);
+        SetTop(ember, 0);
+        Children.Add(ember);
+
+        // Embers float UP from below the window to above it.
+        var riseTime = TimeSpan.FromSeconds(9 + _rng.NextDouble() * 12);
+        Start(rise, TranslateTransform.YProperty,
+            new DoubleAnimation(ActualHeight + 20, -30, riseTime) { RepeatBehavior = RepeatBehavior.Forever }, riseTime);
+
+        double drift = 10 + _rng.NextDouble() * 35;
+        var swayAnim = new DoubleAnimation(-drift, drift, TimeSpan.FromSeconds(2 + _rng.NextDouble() * 3))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        Start(sway, TranslateTransform.XProperty, swayAnim, swayAnim.Duration.TimeSpan);
+
+        // Flicker.
+        var flicker = new DoubleAnimation(0.15, 0.5 + _rng.NextDouble() * 0.4, TimeSpan.FromSeconds(0.4 + _rng.NextDouble() * 0.9))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
+        };
+        StartOpacity(ember, flicker);
+    }
+
+    private void AddHeart()
+    {
+        double size = 10 + _rng.NextDouble() * 14;
+        var heart = new Path
+        {
+            Data = Heart,
+            Fill = new SolidColorBrush(PickColor()),
+            Stretch = Stretch.Uniform,
+            Width = size,
+            Height = size,
+            Opacity = 0.16 + _rng.NextDouble() * 0.22,
+            RenderTransformOrigin = new Point(0.5, 0.5),
+        };
+        var rotate = new RotateTransform(-20 + _rng.Next(40));
+        var sway = new TranslateTransform();
+        var fall = new TranslateTransform();
+        heart.RenderTransform = new TransformGroup { Children = { rotate, sway, fall } };
+
+        SetLeft(heart, _rng.NextDouble() * ActualWidth);
+        SetTop(heart, 0);
+        Children.Add(heart);
+
+        var fallTime = TimeSpan.FromSeconds(22 + _rng.NextDouble() * 18);
+        Start(fall, TranslateTransform.YProperty,
+            new DoubleAnimation(-30, ActualHeight + 30, fallTime) { RepeatBehavior = RepeatBehavior.Forever }, fallTime);
+
+        double drift = 20 + _rng.NextDouble() * 40;
+        var swayAnim = new DoubleAnimation(-drift, drift, TimeSpan.FromSeconds(3.5 + _rng.NextDouble() * 3))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        Start(sway, TranslateTransform.XProperty, swayAnim, swayAnim.Duration.TimeSpan);
+
+        // A gentle rock instead of a spin, so hearts stay the right way up.
+        var rock = new DoubleAnimation(rotate.Angle - 15, rotate.Angle + 15, TimeSpan.FromSeconds(2 + _rng.NextDouble() * 2))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        Start(rotate, RotateTransform.AngleProperty, rock, rock.Duration.TimeSpan);
+    }
+
+    private void AddRain()
+    {
+        double length = 14 + _rng.NextDouble() * 26;
+        var drop = new Rectangle
+        {
+            Width = 1.3,
+            Height = length,
+            RadiusX = 0.6,
+            RadiusY = 0.6,
+            Fill = new SolidColorBrush(PickColor()),
+            Opacity = 0.12 + _rng.NextDouble() * 0.25,
+        };
+        var fall = new TranslateTransform();
+        // Falling first and then tilting the whole thing makes the drop move along its own slant.
+        drop.RenderTransform = new TransformGroup { Children = { fall, new RotateTransform(12) } };
+
+        SetLeft(drop, _rng.NextDouble() * (ActualWidth + 120));
+        SetTop(drop, 0);
+        Children.Add(drop);
+
+        // Fast and slightly slanted, like rain past a window.
+        var fallTime = TimeSpan.FromSeconds(1.1 + _rng.NextDouble() * 1.4);
+        Start(fall, TranslateTransform.YProperty,
+            new DoubleAnimation(-length - 20, ActualHeight + 30, fallTime) { RepeatBehavior = RepeatBehavior.Forever }, fallTime);
+    }
+
+    private void AddStar()
+    {
+        bool sparkle = _rng.Next(7) == 0;
+        double size = sparkle ? 8 + _rng.NextDouble() * 8 : 1.5 + _rng.NextDouble() * 2.5;
+        var color = PickColor();
+        Shape star = sparkle
+            ? new Path { Data = Sparkle, Fill = new SolidColorBrush(color), Stretch = Stretch.Uniform }
+            : new Ellipse { Fill = new SolidColorBrush(color) };
+        star.Width = size;
+        star.Height = size;
+        star.Opacity = 0;
+
+        SetLeft(star, _rng.NextDouble() * ActualWidth);
+        SetTop(star, _rng.NextDouble() * ActualHeight);
+        Children.Add(star);
+
+        var twinkle = new DoubleAnimation(0.05, (sparkle ? 0.35 : 0.3) + _rng.NextDouble() * 0.45,
+            TimeSpan.FromSeconds(1.5 + _rng.NextDouble() * 3.5))
+        {
+            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        StartOpacity(star, twinkle);
+    }
+
+    private void StartOpacity(UIElement element, AnimationTimeline animation)
+    {
+        var clock = animation.CreateClock();
+        element.ApplyAnimationClock(OpacityProperty, clock);
+        _clocks.Add(clock);
+        clock.Controller?.Seek(TimeSpan.FromSeconds(_rng.NextDouble() * animation.Duration.TimeSpan.TotalSeconds), TimeSeekOrigin.BeginTime);
     }
 
     private void AddLeaf()
@@ -139,7 +312,7 @@ public sealed class LeavesBackground : Canvas
         var petal = new Path
         {
             Data = Petal,
-            Fill = new SolidColorBrush(PetalColors[_rng.Next(PetalColors.Length)]),
+            Fill = new SolidColorBrush(PickColor()),
             Stretch = Stretch.Uniform,
             Width = size,
             Height = size,
@@ -183,13 +356,7 @@ public sealed class LeavesBackground : Canvas
     {
         double size = 8 + _rng.NextDouble() * 10;
 
-        // A soft glow: bright centre fading to transparent (no expensive blur effect needed).
-        var glow = new RadialGradientBrush();
-        glow.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xFF, 0xF4, 0xB0), 0.0));
-        glow.GradientStops.Add(new GradientStop(Color.FromArgb(0xCC, 0xFF, 0xD4, 0x47), 0.25));
-        glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xFF, 0xB2, 0x1F), 1.0));
-
-        var fly = new Ellipse { Width = size, Height = size, Fill = glow, Opacity = 0 };
+        var fly = new Ellipse { Width = size, Height = size, Fill = GlowBrush(PickColor()), Opacity = 0 };
         var move = new TranslateTransform();
         fly.RenderTransform = move;
 
@@ -231,9 +398,10 @@ public sealed class LeavesBackground : Canvas
         bool bigFlake = _rng.Next(5) == 0;
         double size = bigFlake ? 10 + _rng.NextDouble() * 8 : 3 + _rng.NextDouble() * 5;
 
+        var white = new SolidColorBrush(PickColor());
         Shape flake = bigFlake
-            ? new Path { Data = Flake, Stroke = Brushes.White, StrokeThickness = 1.4, Stretch = Stretch.Uniform }
-            : new Ellipse { Fill = Brushes.White };
+            ? new Path { Data = Flake, Stroke = white, StrokeThickness = 1.4, Stretch = Stretch.Uniform }
+            : new Ellipse { Fill = white };
         flake.Width = size;
         flake.Height = size;
         flake.Opacity = 0.18 + _rng.NextDouble() * 0.32;

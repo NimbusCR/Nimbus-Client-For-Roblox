@@ -38,6 +38,13 @@ public sealed class GameLauncher
         // the same way clicking Play on roblox.com would. -n starts an extra copy (alts).
         var startInfo = new ProcessStartInfo("/usr/bin/open") { UseShellExecute = false };
         if (settings.MultiInstance && Nimbus.Overlay.OverlayManager.IsRobloxRunning) startInfo.ArgumentList.Add("-n");
+        // FPS counter: Apple's Metal Performance HUD, switched on with an environment variable
+        // for the new Roblox process. Nothing in Roblox is touched. Needs macOS 13+ (open --env).
+        if (settings.Overlay.ShowFps && OperatingSystem.IsMacOSVersionAtLeast(13))
+        {
+            startInfo.ArgumentList.Add("--env");
+            startInfo.ArgumentList.Add("MTL_HUD_ENABLED=1");
+        }
         startInfo.ArgumentList.Add("-a");
         startInfo.ArgumentList.Add(app);
         if (!string.IsNullOrWhiteSpace(launchArgs)) startInfo.ArgumentList.Add(launchArgs);

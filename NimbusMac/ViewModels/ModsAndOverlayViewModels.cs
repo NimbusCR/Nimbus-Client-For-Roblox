@@ -85,6 +85,9 @@ public sealed class OverlayViewModel : ObservableObject
     public bool ShowSpace { get => O.ShowSpace; set => Set<bool>(o => o.ShowSpace = value); }
     public bool ShowMouse { get => O.ShowMouse; set => Set<bool>(o => o.ShowMouse = value); }
     public bool ShowCps { get => O.ShowCps; set => Set<bool>(o => o.ShowCps = value); }
+
+    /// <summary>Turns on Apple's Metal Performance HUD (FPS counter) the next time Nimbus starts Roblox.</summary>
+    public bool ShowFps { get => O.ShowFps; set => Set<bool>(o => o.ShowFps = value); }
     public double Scale { get => O.Scale; set => Set<double>(o => o.Scale = Math.Round(value, 2)); }
     public double Opacity { get => O.Opacity; set => Set<double>(o => o.Opacity = Math.Round(value, 2)); }
 

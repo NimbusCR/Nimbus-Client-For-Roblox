@@ -21,6 +21,8 @@ public sealed class GeneralSettingsViewModel : ObservableObject
         HotkeyList = hotkeys;
         _discordChanged = discordChanged;
         _updateStatus = Updater.IsConfigured ? "" : "Auto-update isn't set up yet (see README).";
+        // The theme gallery in Customizations can change the theme too.
+        ThemeManager.Changed += () => OnPropertyChanged(nameof(Theme));
     }
 
     private void Save() => SettingsStore.Save(_s);

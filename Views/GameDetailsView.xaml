@@ -12,21 +12,21 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" Background="{StaticResource Card}" BorderBrush="{StaticResource Border}"
+                        <Border x:Name="Bd" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}"
                                 BorderThickness="1" CornerRadius="8" Padding="12,8">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="Star" Text="☆" FontSize="15" Margin="0,0,6,0" Foreground="{StaticResource SubText}"/>
+                                <TextBlock x:Name="Star" Text="☆" FontSize="15" Margin="0,0,6,0" Foreground="{DynamicResource SubText}"/>
                                 <TextBlock x:Name="Label" Text="Favorite" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Star" Property="Text" Value="★"/>
-                                <Setter TargetName="Star" Property="Foreground" Value="{StaticResource Pop}"/>
+                                <Setter TargetName="Star" Property="Foreground" Value="{DynamicResource Pop}"/>
                                 <Setter TargetName="Label" Property="Text" Value="Favorited"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CardHover}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHover}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -38,7 +38,7 @@
     <!-- Dimmed backdrop; clicking it closes the panel -->
     <Grid Background="#CC05070D" MouseLeftButtonDown="Backdrop_Click">
         <Border Width="780" MaxHeight="640" Margin="30" VerticalAlignment="Center"
-                Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
                 CornerRadius="16" Padding="26" MouseLeftButtonDown="Panel_Click">
             <Grid>
                 <Grid.RowDefinitions>
@@ -54,7 +54,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <Border Width="150" Height="150" CornerRadius="14" Background="{StaticResource Card}">
+                    <Border Width="150" Height="150" CornerRadius="14" Background="{DynamicResource Card}">
                         <Border CornerRadius="14">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Game.IconUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
@@ -71,12 +71,12 @@
                         </DockPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,16">
                             <Ellipse Width="8" Height="8" Fill="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="{Binding Game.PlayerCountText}" Foreground="{StaticResource SubText}"/>
+                            <TextBlock Text="{Binding Game.PlayerCountText}" Foreground="{DynamicResource SubText}"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal">
                             <Button Style="{StaticResource PlayButton}" Padding="34,10" Click="Play_Click">
-                                <TextBlock Text="▶  PLAY" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="15"/>
+                                <TextBlock Text="▶  PLAY" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="15"/>
                             </Button>
                             <ComboBox Margin="10,0,0,0" Width="210" Height="40"
                                       ItemsSource="{Binding JoinModeLabels}"
@@ -85,7 +85,7 @@
                             <ToggleButton Margin="10,0,0,0" Style="{StaticResource StarToggle}"
                                           IsChecked="{Binding IsFavorite, Mode=TwoWay}"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding PlayHint}" Foreground="{StaticResource SubText}" FontSize="12" Margin="2,8,0,0"/>
+                        <TextBlock Text="{Binding PlayHint}" Foreground="{DynamicResource SubText}" FontSize="12" Margin="2,8,0,0"/>
                     </StackPanel>
                 </Grid>
 
@@ -94,7 +94,7 @@
                     <Button DockPanel.Dock="Right" Content="⟳  Refresh servers" Click="RefreshServers_Click"/>
                     <StackPanel>
                         <TextBlock Text="SERVERS" Style="{StaticResource Heading}" FontSize="17"/>
-                        <TextBlock Text="{Binding ServerStatus}" Foreground="{StaticResource SubText}" FontSize="12" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding ServerStatus}" Foreground="{DynamicResource SubText}" FontSize="12" Margin="0,2,0,0"/>
                     </StackPanel>
                 </DockPanel>
 
@@ -106,7 +106,7 @@
                         <ItemsControl ItemsSource="{Binding Servers}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{StaticResource Card}" CornerRadius="10" Padding="16,10" Margin="0,0,6,6">
+                                    <Border Background="{DynamicResource Card}" CornerRadius="10" Padding="16,10" Margin="0,0,6,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="150"/>
@@ -120,18 +120,18 @@
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding PlayersText, StringFormat='👥 {0}'}" FontWeight="SemiBold"/>
                                                 <Grid Height="4" Margin="0,6,20,0">
-                                                    <Border Background="{StaticResource Border}" CornerRadius="2"/>
+                                                    <Border Background="{DynamicResource Border}" CornerRadius="2"/>
                                                     <Border Background="{StaticResource AccentGradient}" CornerRadius="2"
                                                             HorizontalAlignment="Left" Width="{Binding Fill, Converter={x:Static local:FillToWidth.Instance}}"/>
                                                 </Grid>
                                             </StackPanel>
 
                                             <TextBlock Grid.Column="1" Text="{Binding ShortId, StringFormat='Server {0}…'}"
-                                                       Foreground="{StaticResource SubText}" FontSize="12" VerticalAlignment="Center"/>
+                                                       Foreground="{DynamicResource SubText}" FontSize="12" VerticalAlignment="Center"/>
 
                                             <TextBlock x:Name="Ping" Grid.Column="2" Text="{Binding PingText}"
                                                        FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Good}"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding FpsText}" Foreground="{StaticResource SubText}"
+                                            <TextBlock Grid.Column="3" Text="{Binding FpsText}" Foreground="{DynamicResource SubText}"
                                                        VerticalAlignment="Center"/>
                                             <Button x:Name="JoinBtn" Grid.Column="4" Content="Join" Click="JoinServer_Click" Padding="18,6"/>
                                             <Button x:Name="WaitBtn" Grid.Column="4" Content="Wait for a spot" Click="WaitServer_Click" Padding="12,6"

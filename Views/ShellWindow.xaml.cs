@@ -54,6 +54,12 @@ public partial class ShellWindow : Window
         FriendsPage.DataContext = _friends;
         StatsPage.DataContext = _stats;
         OverlayPage.DataContext = new OverlayViewModel(settings);
+        OverlayPage.ThemesSection.DataContext = new ThemesViewModel(settings);
+
+        // ---- background picture ----
+        ShowBackgroundPicture();
+        ThemeManager.BackgroundChanged += () => Dispatcher.InvokeAsync(ShowBackgroundPicture);
+        ThemeManager.Changed += () => Dispatcher.InvokeAsync(ShowBackgroundPicture); // the dimming uses the theme's colour
 
         // ---- music + leaves ----
         _music = new MusicPlayer(settings);
@@ -542,6 +548,45 @@ public partial class ShellWindow : Window
     }
 
     private void RestartTheme_Click(object sender, RoutedEventArgs e) => App.Restart();
+
+    /// <summary>Shows (or hides) the picture chosen in Customizations, dimmed with the theme's colour.</summary>
+    private void ShowBackgroundPicture()
+    {
+        var path = _settings.BackgroundImage;
+        if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+        {
+            BackgroundPicture.Source = null;
+            BackgroundPicture.Visibility = Visibility.Collapsed;
+            BackgroundDim.Visibility = Visibility.Collapsed;
+            return;
+        }
+        try
+        {
+            if (BackgroundPicture.Source is not System.Windows.Media.Imaging.BitmapImage current
+                || current.UriSource?.LocalPath != path)
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = new Uri(path);
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; // don't lock the file
+                bmp.DecodePixelWidth = 2560; // big photos would otherwise eat memory
+                bmp.EndInit();
+                bmp.Freeze();
+                BackgroundPicture.Source = bmp;
+            }
+            // Brightness 1 = no dimming; lower values lay more of the theme's background colour on top.
+            BackgroundDim.Fill = new SolidColorBrush(ThemeManager.C(ThemeManager.Info.Palette.Bg));
+            BackgroundDim.Opacity = 1 - Math.Clamp(_settings.BackgroundBrightness, 0.1, 1.0);
+            BackgroundPicture.Visibility = Visibility.Visible;
+            BackgroundDim.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            Paths.Log($"Couldn't show background picture: {ex.Message}");
+            BackgroundPicture.Visibility = Visibility.Collapsed;
+            BackgroundDim.Visibility = Visibility.Collapsed;
+        }
+    }
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await _general.CheckForUpdatesAsync();
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
@@ -15,7 +15,8 @@ namespace Nimbus.Views;
 /// </summary>
 public sealed class LeavesBackground : Control
 {
-    private const int LeafCount = 16, SnowCount = 42, PetalCount = 22, FireflyCount = 26;
+    private const int LeafCount = 16, SnowCount = 42, PetalCount = 22, FireflyCount = 26,
+        EmberCount = 34, HeartCount = 20, RainCount = 70, StarCount = 80;
 
     // Shapes in a 20x20 box.
     private static readonly Geometry Petal = StreamGeometry.Parse("M10,20 C3,15 2,6 7,1 L10,4 L13,1 C18,6 17,15 10,20 Z");
@@ -24,6 +25,9 @@ public sealed class LeavesBackground : Control
     private static readonly Geometry Maple = StreamGeometry.Parse(
         "M10,0 L12,5 L17,3 L15,8 L20,9 L15,12 L17,16 L11,14 L10.6,20 L9.4,20 L9,14 L3,16 L5,12 L0,9 L5,8 L3,3 L8,5 Z");
     private static readonly Geometry Oval = StreamGeometry.Parse("M10,0 C16,4 17,12 10,18 L10,20 L9.6,20 L9.6,18 C3,12 4,4 10,0 Z");
+    private static readonly Geometry Heart = StreamGeometry.Parse(
+        "M10,18 C10,18 1,12 1,6.5 C1,3.5 3.5,1 6.5,1 C8.2,1 9.4,2 10,3.2 C10.6,2 11.8,1 13.5,1 C16.5,1 19,3.5 19,6.5 C19,12 10,18 10,18 Z");
+    private static readonly Geometry Sparkle = StreamGeometry.Parse("M10,0 L11.8,8.2 L20,10 L11.8,11.8 L10,20 L8.2,11.8 L0,10 L8.2,8.2 Z");
 
     private static readonly Color[] LeafColors =
     {
@@ -45,7 +49,10 @@ public sealed class LeavesBackground : Control
         },
     };
 
-    private enum Kind { Leaf, Petal, Snow, BigSnow, Firefly }
+    /// <summary>How far rain drifts sideways per pixel it falls (about 12 degrees).</summary>
+    private const double RainSlant = 0.21;
+
+    private enum Kind { Leaf, Petal, Snow, BigSnow, Firefly, Ember, Heart, Rain, Star }
 
     private sealed class Particle
     {
@@ -96,12 +103,18 @@ public sealed class LeavesBackground : Control
         double w = Bounds.Width, h = Bounds.Height;
         if (!IsEffectivelyVisible || w < 50 || h < 50) { _timer.Stop(); return; }
 
-        _builtFor = ThemeManager.Current;
-        switch (_builtFor)
+        var theme = ThemeManager.Info;
+        _builtFor = theme.Name;
+        _colors = theme.ParticleColors.Length > 0 ? Array.ConvertAll(theme.ParticleColors, ThemeManager.C) : PetalColors;
+        switch (theme.Particles)
         {
-            case "Winter": for (int i = 0; i < SnowCount; i++) _particles.Add(NewSnow(w, h)); break;
-            case "Spring": for (int i = 0; i < PetalCount; i++) _particles.Add(NewPetal(w, h)); break;
-            case "Summer": for (int i = 0; i < FireflyCount; i++) _particles.Add(NewFirefly(w, h)); break;
+            case ParticleStyle.Snow: for (int i = 0; i < SnowCount; i++) _particles.Add(NewSnow(w, h)); break;
+            case ParticleStyle.Petals: for (int i = 0; i < PetalCount; i++) _particles.Add(NewPetal(w, h)); break;
+            case ParticleStyle.Fireflies: for (int i = 0; i < FireflyCount; i++) _particles.Add(NewFirefly(w, h)); break;
+            case ParticleStyle.Embers: for (int i = 0; i < EmberCount; i++) _particles.Add(NewEmber(w, h)); break;
+            case ParticleStyle.Hearts: for (int i = 0; i < HeartCount; i++) _particles.Add(NewHeart(w, h)); break;
+            case ParticleStyle.Rain: for (int i = 0; i < RainCount; i++) _particles.Add(NewRain(w, h)); break;
+            case ParticleStyle.Stars: for (int i = 0; i < StarCount; i++) _particles.Add(NewStar(w, h)); break;
             default: for (int i = 0; i < LeafCount; i++) _particles.Add(NewLeaf(w, h)); break;
         }
         _last = DateTime.Now;
@@ -109,6 +122,63 @@ public sealed class LeavesBackground : Control
     }
 
     private double R(double min, double max) => min + _rng.NextDouble() * (max - min);
+
+    /// <summary>The current theme's particle colours.</summary>
+    private Color[] _colors = PetalColors;
+
+    private Color PickColor() => _colors[_rng.Next(_colors.Length)];
+
+    /// <summary>A soft round glow: bright centre fading to transparent.</summary>
+    private static IBrush GlowBrush(Color c) => new RadialGradientBrush
+    {
+        GradientStops =
+        {
+            new GradientStop(Color.FromArgb(0xFF, (byte)((c.R + 255 * 2) / 3), (byte)((c.G + 255 * 2) / 3), (byte)((c.B + 255 * 2) / 3)), 0.0),
+            new GradientStop(Color.FromArgb(0xCC, c.R, c.G, c.B), 0.25),
+            new GradientStop(Color.FromArgb(0x00, c.R, c.G, c.B), 1.0),
+        },
+    };
+
+    // Embers rise from the bottom and flicker.
+    private Particle NewEmber(double w, double h) => new()
+    {
+        Kind = Kind.Ember, Fill = GlowBrush(PickColor()), Size = R(4, 13), X = R(0, w), Y = R(-30, h + 20),
+        FallSpeed = -(h + 50) / R(9, 21), SwayAmount = R(10, 45), SwayPeriod = R(4, 10), SwayPhase = R(0, Math.Tau),
+        BlinkPeriod = R(0.8, 2.6), BlinkMax = R(0.5, 0.9),
+    };
+
+    // Hearts fall slowly and rock instead of spinning, so they stay the right way up.
+    private Particle NewHeart(double w, double h)
+    {
+        double fallTime = R(22, 40);
+        return new Particle
+        {
+            Kind = Kind.Heart, Shape = Heart, Fill = new SolidColorBrush(PickColor()),
+            Size = R(10, 24), Opacity = R(0.16, 0.38), X = R(0, w), Y = R(-30, h + 30),
+            FallSpeed = (h + 60) / fallTime, SwayAmount = R(20, 60), SwayPeriod = R(7, 13), SwayPhase = R(0, Math.Tau),
+            Angle = R(-20, 20), FlutterAmount = 15, FlutterPeriod = R(4, 8),
+        };
+    }
+
+    // Rain: fast thin streaks, slightly slanted.
+    private Particle NewRain(double w, double h) => new()
+    {
+        Kind = Kind.Rain, Stroke = new Pen(new SolidColorBrush(PickColor()), 1.3, lineCap: PenLineCap.Round),
+        Size = R(14, 40), Opacity = R(0.12, 0.37), X = R(0, w + 120), Y = R(-40, h + 20),
+        FallSpeed = (h + 60) / R(1.1, 2.5),
+    };
+
+    // Stars stay put and twinkle; one in seven is a bigger four-pointed sparkle.
+    private Particle NewStar(double w, double h)
+    {
+        bool sparkle = _rng.Next(7) == 0;
+        return new Particle
+        {
+            Kind = Kind.Star, Shape = sparkle ? Sparkle : null, Fill = new SolidColorBrush(PickColor()),
+            Size = sparkle ? R(8, 16) : R(1.5, 4), X = R(0, w), Y = R(0, h), SwayPhase = R(0, Math.Tau),
+            BlinkPeriod = R(3, 10), BlinkMax = (sparkle ? 0.35 : 0.3) + R(0, 0.45),
+        };
+    }
 
     private Particle NewLeaf(double w, double h)
     {
@@ -128,7 +198,7 @@ public sealed class LeavesBackground : Control
         double fallTime = R(20, 38);
         return new Particle
         {
-            Kind = Kind.Petal, Shape = Petal, Fill = new SolidColorBrush(PetalColors[_rng.Next(PetalColors.Length)]),
+            Kind = Kind.Petal, Shape = Petal, Fill = new SolidColorBrush(PickColor()),
             Size = R(9, 19), Opacity = R(0.18, 0.40), X = R(0, w), Y = R(-30, h + 30),
             FallSpeed = (h + 60) / fallTime, SwayAmount = R(30, 80), SwayPeriod = R(7, 13), SwayPhase = R(0, Math.Tau),
             Angle = _rng.Next(360), FlutterAmount = 50, FlutterPeriod = R(3.6, 7.6),
@@ -139,10 +209,11 @@ public sealed class LeavesBackground : Control
     {
         bool big = _rng.Next(5) == 0;
         double fallTime = (big ? 14 : 20) + R(0, 16);
+        var white = new SolidColorBrush(PickColor());
         return new Particle
         {
             Kind = big ? Kind.BigSnow : Kind.Snow, Shape = big ? Flake : null,
-            Fill = Brushes.White, Stroke = big ? new Pen(Brushes.White, 1.4) : null,
+            Fill = white, Stroke = big ? new Pen(white, 1.4) : null,
             Size = big ? R(10, 18) : R(3, 8), Opacity = R(0.18, 0.50), X = R(0, w), Y = R(-20, h + 20),
             FallSpeed = (h + 40) / fallTime, SwayAmount = R(8, 30), SwayPeriod = R(6, 14), SwayPhase = R(0, Math.Tau),
             Angle = _rng.Next(360), Spin = big ? 360 / R(18, 38) : 0,
@@ -151,7 +222,7 @@ public sealed class LeavesBackground : Control
 
     private Particle NewFirefly(double w, double h) => new()
     {
-        Kind = Kind.Firefly, Fill = FireflyGlow, Size = R(8, 18), X = R(0, w), Y = R(0, h),
+        Kind = Kind.Firefly, Fill = GlowBrush(PickColor()), Size = R(8, 18), X = R(0, w), Y = R(0, h),
         WanderX = R(20, 70), WanderY = R(15, 55), WanderPeriodX = R(10, 22), WanderPeriodY = R(8, 20),
         SwayPhase = R(0, Math.Tau), BlinkPeriod = R(2.4, 6.8), BlinkMax = R(0.55, 0.90),
     };
@@ -169,11 +240,20 @@ public sealed class LeavesBackground : Control
         double h = Bounds.Height, w = Bounds.Width;
         foreach (var p in _particles)
         {
-            if (p.Kind == Kind.Firefly) continue;
+            if (p.Kind is Kind.Firefly or Kind.Star) continue;
             p.Y += p.FallSpeed * dt;
             p.Angle += p.Spin * dt;
             double margin = p.Size + 40;
-            if (p.Y > h + margin) { p.Y = -margin; p.X = R(0, w); }
+            if (p.Kind == Kind.Rain)
+            {
+                p.X -= p.FallSpeed * RainSlant * dt; // drift left along the slant
+                if (p.Y > h + margin) { p.Y = -margin; p.X = R(0, w + 120); }
+            }
+            else if (p.Kind == Kind.Ember)
+            {
+                if (p.Y < -margin) { p.Y = h + 20; p.X = R(0, w); }
+            }
+            else if (p.Y > h + margin) { p.Y = -margin; p.X = R(0, w); }
         }
         InvalidateVisual();
     }
@@ -189,6 +269,38 @@ public sealed class LeavesBackground : Control
                 double blink = 0.05 + (p.BlinkMax - 0.05) * (0.5 + 0.5 * Math.Sin(_time * Math.Tau / p.BlinkPeriod + p.SwayPhase));
                 using (context.PushOpacity(blink))
                     context.DrawEllipse(p.Fill, null, new Point(fx, fy), p.Size / 2, p.Size / 2);
+                continue;
+            }
+
+            if (p.Kind == Kind.Rain)
+            {
+                using (context.PushOpacity(p.Opacity))
+                    context.DrawLine(p.Stroke!, new Point(p.X, p.Y), new Point(p.X + p.Size * RainSlant, p.Y - p.Size));
+                continue;
+            }
+
+            if (p.Kind == Kind.Star)
+            {
+                double twinkle = 0.05 + (p.BlinkMax - 0.05) * (0.5 + 0.5 * Math.Sin(_time * Math.Tau / p.BlinkPeriod + p.SwayPhase));
+                using (context.PushOpacity(twinkle))
+                {
+                    if (p.Shape is null) context.DrawEllipse(p.Fill, null, new Point(p.X, p.Y), p.Size / 2, p.Size / 2);
+                    else
+                    {
+                        double s = p.Size / 20.0;
+                        using (context.PushTransform(Matrix.CreateTranslation(-10, -10) * Matrix.CreateScale(s, s) * Matrix.CreateTranslation(p.X, p.Y)))
+                            context.DrawGeometry(p.Fill, null, p.Shape);
+                    }
+                }
+                continue;
+            }
+
+            if (p.Kind == Kind.Ember)
+            {
+                double ex = p.X + Math.Sin(_time * Math.Tau / p.SwayPeriod + p.SwayPhase) * p.SwayAmount;
+                double flicker = 0.15 + (p.BlinkMax - 0.15) * (0.5 + 0.5 * Math.Sin(_time * Math.Tau / p.BlinkPeriod + p.SwayPhase));
+                using (context.PushOpacity(flicker))
+                    context.DrawEllipse(p.Fill, null, new Point(ex, p.Y), p.Size / 2, p.Size / 2);
                 continue;
             }
 

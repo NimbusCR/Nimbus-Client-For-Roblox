@@ -41,8 +41,11 @@ for Minecraft and Bloxstrap for Roblox. It was built in a claude.ai chat without
   ActivityHub drives Discord RPC (Services/DiscordRpc, raw IPC; needs user's Discord Application ID),
   server-region toast (ipinfo.io), play time (Services/PlaytimeStore), and music fade.
 - Games/RobloxApi (search, explore sorts, icons, servers), Games/RobloxUsers (profile, friends, presence).
-- Services/ThemeManager: Spring/Summer/Autumn/Winter palettes, recolours App.xaml brushes live;
-  Views/LeavesBackground draws the matching particles (petals / fireflies / leaves / snow).
+- Services/ThemeCatalog (same file in both apps): 4 seasons + 12 original special themes (Galaxy,
+  Neon City, Cursed Flame, Kawaii Pink, ...). No real characters/brands (copyright); users can set
+  their own background picture instead (Customizations, copied to Backgrounds\). ThemeManager swaps
+  App.xaml brushes live; Windows XAML uses {DynamicResource} for palette brushes so this works.
+  Views/LeavesBackground draws the theme's particles (leaves, petals, snow, glows, embers, hearts, rain, stars).
 - Overlay/: click-through keystroke + CPS overlay (GetAsyncKeyState polling).
 
 ## Known open issues / next steps
@@ -57,7 +60,7 @@ for Minecraft and Bloxstrap for Roblox. It was built in a claude.ai chat without
    the game a friend is in.
 4. Auto-update (Services/Updater.cs) needs `Repository = "owner/repo"` and GitHub releases with Nimbus.exe.
 5. Multi-instance (Services/MultiInstance.cs) holds ROBLOX_singletonMutex/Event; unverified on current Roblox.
-6. ThemeManager live recolouring may hit frozen brushes; there's a "restart to finish" fallback.
+6. (Fixed) Theme colours now switch live on Windows; new XAML must use {DynamicResource} for palette brushes.
 
 ## Mac version (NimbusMac/)
 - Separate Avalonia 11 project (net8.0, AssemblyName Nimbus). Code was copied from the WPF app and
@@ -72,7 +75,9 @@ for Minecraft and Bloxstrap for Roblox. It was built in a claude.ai chat without
   `setup.rbxcdn.com/mac/[arm64/]{ver}-RobloxPlayer.zip`, flags in
   `RobloxPlayer.app/Contents/MacOS/ClientSettings/ClientAppSettings.json`, mods under
   `Contents/Resources/content/`, logs in `~/Library/Logs/Roblox`, process `RobloxPlayer`.
-- Dropped on Mac: FPS counter, system tweaks (CPU/GPU/FSO), renderer choice, exclusive fullscreen.
+- FPS counter on Mac = Apple's Metal Performance HUD: GameLauncher passes `open --env MTL_HUD_ENABLED=1`
+  when Overlay.ShowFps is on (macOS 13+). Only applies when Nimbus starts the Roblox process. Unverified on a real Mac.
+- Dropped on Mac: system tweaks (CPU/GPU/FSO), renderer choice, exclusive fullscreen.
 - A fresh Mac install starts with the "Max FPS" preset on (user's choice: gray sky, lowest textures,
   MSAA off, quality level 1, no grass, low-detail CSG). See SettingsStore.FirstRunSettings.
 - Icons: same Fluent icons as Windows, as vector shapes in Assets/Icons.axaml (Microsoft's MIT

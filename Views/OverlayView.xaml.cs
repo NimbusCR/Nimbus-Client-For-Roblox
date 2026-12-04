@@ -39,4 +39,27 @@ public partial class OverlayView : UserControl
     {
         if (DataContext is OverlayViewModel vm) vm.ResetPosition();
     }
+
+    // ---------------- Themes ----------------
+
+    private ThemesViewModel? Themes => ThemesSection.DataContext as ThemesViewModel;
+
+    private void ThemeCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ThemeCard card }) Themes?.Select(card.Name);
+    }
+
+    private void RestartTheme_Click(object sender, RoutedEventArgs e) => App.Restart();
+
+    private void ChooseBackground_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Choose a background picture",
+            Filter = "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|All files|*.*",
+        };
+        if (dialog.ShowDialog() == true) Themes?.ChooseBackground(dialog.FileName);
+    }
+
+    private void RemoveBackground_Click(object sender, RoutedEventArgs e) => Themes?.RemoveBackground();
 }

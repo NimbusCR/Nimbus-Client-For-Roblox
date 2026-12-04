@@ -5,20 +5,20 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
 
-    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+    <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
             CornerRadius="16" Padding="24" Margin="12">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="3" Opacity="0.5"/>
         </Border.Effect>
         <StackPanel>
             <TextBlock x:Name="TitleText" Style="{StaticResource Heading}" FontSize="18"/>
-            <TextBlock x:Name="MessageText" Foreground="{StaticResource SubText}" TextWrapping="Wrap" Margin="0,6,0,14"/>
+            <TextBlock x:Name="MessageText" Foreground="{DynamicResource SubText}" TextWrapping="Wrap" Margin="0,6,0,14"/>
 
-            <TextBlock x:Name="Label1" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,6"/>
+            <TextBlock x:Name="Label1" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}" Margin="2,0,0,6"/>
             <TextBox x:Name="Field1" Style="{StaticResource SearchBox}"/>
 
             <StackPanel x:Name="SecondField" Visibility="Collapsed" Margin="0,12,0,0">
-                <TextBlock x:Name="Label2" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,6"/>
+                <TextBlock x:Name="Label2" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}" Margin="2,0,0,6"/>
                 <TextBox x:Name="Field2" Style="{StaticResource SearchBox}"/>
             </StackPanel>
 
@@ -27,7 +27,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
                 <Button Content="Cancel" Style="{StaticResource GhostButton}" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click"/>
                 <Button Style="{StaticResource PlayButton}" Padding="22,8" IsDefault="True" Click="Ok_Click">
-                    <TextBlock x:Name="OkText" Text="OK" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="13"/>
+                    <TextBlock x:Name="OkText" Text="OK" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="13"/>
                 </Button>
             </StackPanel>
         </StackPanel>

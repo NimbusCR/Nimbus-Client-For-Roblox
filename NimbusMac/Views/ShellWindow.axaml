@@ -29,6 +29,11 @@
 
     <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,*">
 
+        <!-- ================= Your own background picture (Customizations) ================= -->
+        <Image Name="BackgroundPicture" Grid.Column="1" Grid.RowSpan="2" Stretch="UniformToFill" ClipToBounds="True"
+               IsVisible="False" IsHitTestVisible="False"/>
+        <Border Name="BackgroundDim" Grid.Column="1" Grid.RowSpan="2" IsVisible="False" IsHitTestVisible="False"/>
+
         <!-- ================= Rail background + glowing divider ================= -->
         <Border Grid.RowSpan="2" Background="{DynamicResource RailBg}"/>
         <Border Name="RailLine" Grid.RowSpan="2" Width="1.5" HorizontalAlignment="Right" Background="{DynamicResource RailLine}"/>
@@ -236,7 +241,7 @@
                             <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}" VerticalAlignment="Center"/>
                             <StackPanel Margin="0,0,16,0">
                                 <TextBlock Text="Theme" Classes="rowtitle"/>
-                                <TextBlock Text="Spring blossoms, Summer fireflies, Autumn leaves or Winter snow. Auto follows the calendar." Classes="rowhint"/>
+                                <TextBlock Text="The four seasons plus special themes like Galaxy, Neon City and Cursed Flame. Auto follows the calendar. See them all in Customizations." Classes="rowhint"/>
                                 <Button Classes="play" Padding="14,6" Margin="0,10,0,0" HorizontalAlignment="Left"
                                         IsVisible="{Binding ThemeNeedsRestart}" Click="RestartTheme_Click">
                                     <TextBlock Text="RESTART TO FINISH SWITCHING" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="11"/>

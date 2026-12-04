@@ -5,7 +5,7 @@
         Title="Nimbus" Width="1240" Height="780" MinWidth="980" MinHeight="600"
         Icon="/Assets/nimbus.ico"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Bg}">
+        Background="{DynamicResource Bg}">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -21,9 +21,15 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ================= Autumn rail background + divider ================= -->
-        <Border Grid.RowSpan="2" Background="{StaticResource RailBg}"/>
-        <Rectangle Grid.RowSpan="2" Width="1.5" HorizontalAlignment="Right" Fill="{StaticResource RailLine}">
+        <!-- ================= Your own background picture (Customizations) ================= -->
+        <Image x:Name="BackgroundPicture" Grid.Column="1" Grid.RowSpan="2" Stretch="UniformToFill"
+               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"
+               RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Rectangle x:Name="BackgroundDim" Grid.Column="1" Grid.RowSpan="2" Visibility="Collapsed" IsHitTestVisible="False"/>
+
+        <!-- ================= Rail background + divider ================= -->
+        <Border Grid.RowSpan="2" Background="{DynamicResource RailBg}"/>
+        <Rectangle Grid.RowSpan="2" Width="1.5" HorizontalAlignment="Right" Fill="{DynamicResource RailLine}">
             <Rectangle.Effect>
                 <DropShadowEffect x:Name="RailGlow" Color="#E07A3F" BlurRadius="12" ShadowDepth="0" Opacity="0.8"/>
             </Rectangle.Effect>
@@ -41,7 +47,7 @@
             <StackPanel DockPanel.Dock="Bottom">
                 <RadioButton x:Name="NavSettings" Style="{StaticResource RailButton}" GroupName="Nav"
                              Content="&#xE713;" ToolTip="Settings" Checked="Nav_Checked"/>
-                <TextBlock x:Name="VersionLabel" Text="v0.5" FontSize="11" Foreground="{StaticResource RailIcon}" Opacity="0.7" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                <TextBlock x:Name="VersionLabel" Text="v0.5" FontSize="11" Foreground="{DynamicResource RailIcon}" Opacity="0.7" HorizontalAlignment="Center" Margin="0,8,0,0"/>
             </StackPanel>
 
             <StackPanel>
@@ -61,23 +67,23 @@
         </DockPanel>
 
         <!-- ================= Top bar: Quick Play ================= -->
-        <Border Grid.Column="1" Margin="0,14,20,14" Background="{StaticResource Panel}" CornerRadius="14"
-                BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="16,8" x:Name="TopBar">
+        <Border Grid.Column="1" Margin="0,14,20,14" Background="{DynamicResource Panel}" CornerRadius="14"
+                BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="16,8" x:Name="TopBar">
             <DockPanel>
                 <!-- right side: status + open roblox -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="MusicButton" Style="{StaticResource GhostButton}" Margin="0,0,6,0" Padding="10,7"
                             ToolTip="{Binding MusicTooltip}" Click="Music_Click">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xEC4F;" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{StaticResource Pop}"
+                            <TextBlock Text="&#xEC4F;" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{DynamicResource Pop}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding MusicGlyph}" FontFamily="{StaticResource Icons}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Border Background="{StaticResource Card}" CornerRadius="10" Padding="12,7" Margin="0,0,10,0">
+                    <Border Background="{DynamicResource Card}" CornerRadius="10" Padding="12,7" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource SubText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="StatusText" Text="Roblox closed" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SubText}"/>
+                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource SubText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="StatusText" Text="Roblox closed" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}"/>
                         </StackPanel>
                     </Border>
                     <Button Style="{StaticResource AccentButton}" Padding="16,9" Click="Launch_Click" ToolTip="Open the Roblox app">
@@ -90,12 +96,12 @@
 
                 <!-- left side: quick play -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE8A9;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{StaticResource Pop}"
+                    <TextBlock Text="&#xE8A9;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{DynamicResource Pop}"
                                VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="QUICK PLAY" FontWeight="Black" FontSize="13" VerticalAlignment="Center"/>
-                    <Rectangle Width="1" Height="26" Fill="{StaticResource Border}" Margin="16,0,12,0"/>
+                    <Rectangle Width="1" Height="26" Fill="{DynamicResource Border}" Margin="16,0,12,0"/>
 
-                    <TextBlock Text="Favorite or play a game and it shows up here." Foreground="{StaticResource SubText}"
+                    <TextBlock Text="Favorite or play a game and it shows up here." Foreground="{DynamicResource SubText}"
                                FontSize="12" VerticalAlignment="Center">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -115,7 +121,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border x:Name="Q" Width="42" Height="42" CornerRadius="10" Margin="4,0" Cursor="Hand"
-                                        Background="{StaticResource Card}" BorderThickness="2" BorderBrush="Transparent"
+                                        Background="{DynamicResource Card}" BorderThickness="2" BorderBrush="Transparent"
                                         ToolTip="{Binding Name, StringFormat='Play {0}'}" MouseLeftButtonUp="QuickPlay_Click">
                                     <Border CornerRadius="8">
                                         <Border.Background>
@@ -125,7 +131,7 @@
                                 </Border>
                                 <DataTemplate.Triggers>
                                     <Trigger SourceName="Q" Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Q" Property="BorderBrush" Value="{StaticResource Pop}"/>
+                                        <Setter TargetName="Q" Property="BorderBrush" Value="{DynamicResource Pop}"/>
                                     </Trigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -152,7 +158,7 @@
 
             <StackPanel>
                 <TextBlock Text="FPS &amp; TWEAKS" Style="{StaticResource Heading}"/>
-                <TextBlock Foreground="{StaticResource SubText}" Margin="0,4,0,0">
+                <TextBlock Foreground="{DynamicResource SubText}" Margin="0,4,0,0">
                     <Run Text="{Binding ActiveSummary, Mode=OneWay}"/>
                     <Run Text=" · applies the next time Roblox starts"/>
                 </TextBlock>
@@ -175,7 +181,7 @@
                     <Button Content="Reset all" Style="{StaticResource GhostButton}" Click="Reset_Click"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="PRESETS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}"
+                    <TextBlock Text="PRESETS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}"
                                VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <ItemsControl ItemsSource="{Binding PresetNames}">
                         <ItemsControl.ItemsPanel>
@@ -196,12 +202,12 @@
                         <DataTemplate>
                             <StackPanel Margin="0,0,0,18">
                                 <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Bold"
-                                           Foreground="{StaticResource SubText}" Margin="2,0,0,8"/>
+                                           Foreground="{DynamicResource SubText}" Margin="2,0,0,8"/>
                                 <ItemsControl ItemsSource="{Binding Tweaks}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border x:Name="Card" Background="{StaticResource Card}" CornerRadius="12"
-                                                    BorderBrush="{StaticResource Border}" BorderThickness="1"
+                                            <Border x:Name="Card" Background="{DynamicResource Card}" CornerRadius="12"
+                                                    BorderBrush="{DynamicResource Border}" BorderThickness="1"
                                                     Padding="18,14" Margin="0,0,0,8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -212,7 +218,7 @@
                                                     <StackPanel Margin="0,0,20,0">
                                                         <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold"/>
                                                         <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
-                                                                   Foreground="{StaticResource SubText}" Margin="0,3,0,0"/>
+                                                                   Foreground="{DynamicResource SubText}" Margin="0,3,0,0"/>
                                                         <TextBlock Text="{Binding Warning, StringFormat='⚠ {0}'}"
                                                                    Foreground="{StaticResource Warn}" FontSize="12" Margin="0,5,0,0"
                                                                    TextWrapping="Wrap"
@@ -230,7 +236,7 @@
                                             </Border>
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                    <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Pop}"/>
+                                                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Pop}"/>
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>
@@ -252,8 +258,8 @@
                 <StackPanel x:Name="GeneralSettings" Margin="0,0,0,14">
                     <StackPanel.Resources>
                         <Style x:Key="Row" TargetType="Border">
-                            <Setter Property="Background" Value="{StaticResource Card}"/>
-                            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+                            <Setter Property="Background" Value="{DynamicResource Card}"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
                             <Setter Property="BorderThickness" Value="1"/>
                             <Setter Property="CornerRadius" Value="12"/>
                             <Setter Property="Padding" Value="18,14"/>
@@ -264,14 +270,14 @@
                             <Setter Property="FontWeight" Value="Bold"/>
                         </Style>
                         <Style x:Key="RowHint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                            <Setter Property="Foreground" Value="{StaticResource SubText}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
                             <Setter Property="Margin" Value="0,3,0,0"/>
                             <Setter Property="TextWrapping" Value="Wrap"/>
                         </Style>
                         <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="FontSize" Value="11"/>
                             <Setter Property="FontWeight" Value="Bold"/>
-                            <Setter Property="Foreground" Value="{StaticResource SubText}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
                             <Setter Property="Margin" Value="2,6,0,8"/>
                         </Style>
                     </StackPanel.Resources>
@@ -282,10 +288,10 @@
                             <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}" VerticalAlignment="Center"/>
                             <StackPanel Margin="0,0,16,0">
                                 <TextBlock Text="Theme" Style="{StaticResource RowTitle}"/>
-                                <TextBlock Text="Spring blossoms, Summer fireflies, Autumn leaves or Winter snow. Auto follows the calendar." Style="{StaticResource RowHint}"/>
+                                <TextBlock Text="The four seasons plus special themes like Galaxy, Neon City and Cursed Flame. Auto follows the calendar. See them all in Customizations." Style="{StaticResource RowHint}"/>
                                 <Button Style="{StaticResource PlayButton}" Padding="14,6" Margin="0,10,0,0" HorizontalAlignment="Left"
                                         Visibility="{Binding ThemeNeedsRestart, Converter={StaticResource BoolToVis}}" Click="RestartTheme_Click">
-                                    <TextBlock Text="RESTART TO FINISH SWITCHING" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="11"/>
+                                    <TextBlock Text="RESTART TO FINISH SWITCHING" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="11"/>
                                 </Button>
                             </StackPanel>
                         </DockPanel>
@@ -328,7 +334,7 @@
                                     <TextBlock Text="Shows &quot;Playing Adopt Me!&quot; with the game icon, time played and server region on your Discord profile." Style="{StaticResource RowHint}"/>
                                 </StackPanel>
                             </DockPanel>
-                            <TextBlock Text="DISCORD APPLICATION ID" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,12,0,6"/>
+                            <TextBlock Text="DISCORD APPLICATION ID" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}" Margin="2,12,0,6"/>
                             <TextBox Style="{StaticResource SearchBox}" Tag="Paste your Application ID"
                                      Text="{Binding DiscordClientId, UpdateSourceTrigger=LostFocus}"/>
                             <TextBlock Foreground="{StaticResource Warn}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"
@@ -400,8 +406,8 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <DockPanel Margin="0,3">
-                                            <Border DockPanel.Dock="Left" Background="{StaticResource Panel}" CornerRadius="6" Padding="8,3" Margin="0,0,12,0" MinWidth="130">
-                                                <TextBlock Text="{Binding Keys}" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource Pop}"/>
+                                            <Border DockPanel.Dock="Left" Background="{DynamicResource Panel}" CornerRadius="6" Padding="8,3" Margin="0,0,12,0" MinWidth="130">
+                                                <TextBlock Text="{Binding Keys}" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource Pop}"/>
                                             </Border>
                                             <TextBlock Text="{Binding Description}" VerticalAlignment="Center"/>
                                         </DockPanel>
@@ -433,7 +439,7 @@
                                 <Button Content="Check for updates" Style="{StaticResource GhostButton}" Margin="0,0,6,0" Click="CheckUpdates_Click"/>
                                 <Button Style="{StaticResource PlayButton}" Padding="16,8" Click="InstallUpdate_Click"
                                         Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="UPDATE NOW" Foreground="{StaticResource PopText}" FontWeight="Black" FontSize="12"/>
+                                    <TextBlock Text="UPDATE NOW" Foreground="{DynamicResource PopText}" FontWeight="Black" FontSize="12"/>
                                 </Button>
                             </StackPanel>
                             <StackPanel Margin="0,0,16,0">
@@ -446,9 +452,9 @@
 
                 <!-- Ambience: music + leaves -->
                 <StackPanel x:Name="AmbienceSettings" Margin="0,0,0,14">
-                    <TextBlock Text="AMBIENCE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,8"/>
+                    <TextBlock Text="AMBIENCE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}" Margin="2,0,0,8"/>
 
-                    <Border Background="{StaticResource Card}" CornerRadius="12" BorderBrush="{StaticResource Border}"
+                    <Border Background="{DynamicResource Card}" CornerRadius="12" BorderBrush="{DynamicResource Border}"
                             BorderThickness="1" Padding="18,14" Margin="0,0,0,8">
                         <StackPanel>
                             <DockPanel>
@@ -456,14 +462,14 @@
                                           IsChecked="{Binding MusicEnabled, Mode=TwoWay}"/>
                                 <StackPanel>
                                     <TextBlock Text="Background music" FontSize="15" FontWeight="Bold"/>
-                                    <TextBlock Foreground="{StaticResource SubText}" Margin="0,3,0,0">
+                                    <TextBlock Foreground="{DynamicResource SubText}" Margin="0,3,0,0">
                                         <Run Text="Now playing:"/>
-                                        <Run Text="{Binding TrackName, Mode=OneWay}" Foreground="{StaticResource Pop}"/>
+                                        <Run Text="{Binding TrackName, Mode=OneWay}" Foreground="{DynamicResource Pop}"/>
                                     </TextBlock>
                                     <TextBlock Text="{Binding MusicStatus}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                <Setter Property="Foreground" Value="{StaticResource SubText}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding HasMusicError}" Value="True">
                                                         <Setter Property="Foreground" Value="{StaticResource Bad}"/>
@@ -476,7 +482,7 @@
                             </DockPanel>
 
                             <DockPanel Margin="0,14,0,0">
-                                <TextBlock Text="&#xE767;" FontFamily="{StaticResource Icons}" Foreground="{StaticResource SubText}"
+                                <TextBlock Text="&#xE767;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource SubText}"
                                            VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="14,0,0,0">
                                     <Button Content="Use Maple Drift" Style="{StaticResource GhostButton}" Margin="0,0,6,0"
@@ -495,22 +501,22 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Background="{StaticResource Card}" CornerRadius="12" BorderBrush="{StaticResource Border}"
+                    <Border Background="{DynamicResource Card}" CornerRadius="12" BorderBrush="{DynamicResource Border}"
                             BorderThickness="1" Padding="18,14">
                         <DockPanel>
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center"
                                       IsChecked="{Binding LeavesEnabled, Mode=TwoWay}"/>
                             <StackPanel>
                                 <TextBlock Text="{Binding ParticleTitle}" FontSize="15" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding ParticleHint}" Foreground="{StaticResource SubText}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding ParticleHint}" Foreground="{DynamicResource SubText}" Margin="0,3,0,0"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
                 </StackPanel>
 
-                <TextBlock Text="LAUNCHER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SubText}" Margin="2,0,0,8"/>
+                <TextBlock Text="LAUNCHER" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SubText}" Margin="2,0,0,8"/>
 
-                <Border Background="{StaticResource Card}" CornerRadius="12" BorderBrush="{StaticResource Border}"
+                <Border Background="{DynamicResource Card}" CornerRadius="12" BorderBrush="{DynamicResource Border}"
                         BorderThickness="1" Padding="18,14" Margin="0,0,0,8">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -519,7 +525,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,20,0">
                             <TextBlock Text="Use Nimbus when I click Play on roblox.com" FontSize="15" FontWeight="Bold"/>
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SubText}" Margin="0,3,0,0"
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubText}" Margin="0,3,0,0"
                                        Text="Your tweaks, mods and overlay only apply when Roblox is started through Nimbus. Turn this off to go back to the normal Roblox launcher."/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
@@ -527,27 +533,27 @@
                     </Grid>
                 </Border>
 
-                <Border Background="{StaticResource Card}" CornerRadius="12" BorderBrush="{StaticResource Border}"
+                <Border Background="{DynamicResource Card}" CornerRadius="12" BorderBrush="{DynamicResource Border}"
                         BorderThickness="1" Padding="18,14" Margin="0,0,0,8">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Content="Open folder" VerticalAlignment="Center" Click="OpenFolder_Click"/>
                         <StackPanel>
                             <TextBlock Text="Roblox version" FontSize="15" FontWeight="Bold"/>
-                            <TextBlock Text="{Binding InstalledVersion}" Foreground="{StaticResource SubText}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding InstalledVersion}" Foreground="{DynamicResource SubText}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
 
-                <Border Background="{StaticResource Card}" CornerRadius="12" BorderBrush="{StaticResource Border}"
+                <Border Background="{DynamicResource Card}" CornerRadius="12" BorderBrush="{DynamicResource Border}"
                         BorderThickness="1" Padding="18,14">
                     <StackPanel>
                         <TextBlock Text="Generated FastFlags" FontSize="15" FontWeight="Bold"/>
                         <TextBlock Text="What your tweaks turn into. Written to ClientAppSettings.json at launch."
-                                   Foreground="{StaticResource SubText}" Margin="0,3,0,10"/>
+                                   Foreground="{DynamicResource SubText}" Margin="0,3,0,10"/>
                         <TextBox Text="{Binding FlagsPreview, Mode=OneWay}" IsReadOnly="True"
                                  FontFamily="Consolas" FontSize="12" MinHeight="120"
-                                 Background="{StaticResource Panel}" Foreground="{StaticResource Text}"
-                                 BorderBrush="{StaticResource Border}" Padding="10"
+                                 Background="{DynamicResource Panel}" Foreground="{DynamicResource Text}"
+                                 BorderBrush="{DynamicResource Border}" Padding="10"
                                  TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto"/>
                     </StackPanel>
                 </Border>

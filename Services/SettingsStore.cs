@@ -43,8 +43,12 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; } = true;
     public bool HasSeenTrayHint { get; set; }
     public bool StartWithWindows { get; set; }
-    /// <summary>"Auto" (by month), "Autumn" or "Winter".</summary>
+    /// <summary>"Auto" (by month) or a theme name from ThemeCatalog ("Autumn", "Galaxy", ...).</summary>
     public string Theme { get; set; } = "Auto";
+    /// <summary>Nimbus's copy of your background picture (in Backgrounds\), or null for none.</summary>
+    public string? BackgroundImage { get; set; }
+    /// <summary>How bright the background picture shows, 0.1 (very dim) to 1 (full).</summary>
+    public double BackgroundBrightness { get; set; } = 0.45;
 
     // ---- Gameplay extras ----
     public bool MultiInstance { get; set; }
