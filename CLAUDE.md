@@ -28,15 +28,15 @@ for Minecraft and Bloxstrap for Roblox. It was built in a claude.ai chat without
   procedurally generated lo-fi loop.
 
 ## Architecture
-- App.xaml.cs: startup, single instance, theme, arg routing (roblox-player:/roblox: links → LaunchWindow).
+- App.xaml.cs: startup, single instance, theme, arg routing (roblox-player:/roblox: links â†’ LaunchWindow).
 - Views/ShellWindow: main window + hub for tray (Services/TrayIcon, Win32), hotkeys (Services/Hotkeys,
   Ctrl+Shift+O/B/M), ActivityHub, friends background polling, music.
 - Rail tabs: Home (HomeView + right side panel w/ big amber PLAY), Friends, Play time (Stats), FPS & Tweaks,
   Mods, Keystrokes overlay, Settings.
 - Services/RobloxInstaller: downloads packages from setup.rbxcdn.com (rbxPkgManifest), manual zip
   extraction (Roblox zips use backslash/rooted paths; ZipFile.ExtractToDirectory fails on them).
-- Services/GameLauncher: install/update → flags (+ per-game preset via settings.GameProfiles) → mods →
-  SystemTweaks (CPU priority, GPU preference, FSO via HKCU) → start RobloxPlayerBeta.exe. Also RepairAsync ("Fix Roblox").
+- Services/GameLauncher: install/update â†’ flags (+ per-game preset via settings.GameProfiles) â†’ mods â†’
+  SystemTweaks (CPU priority, GPU preference, FSO via HKCU) â†’ start RobloxPlayerBeta.exe. Also RepairAsync ("Fix Roblox").
 - Services/ActivityWatcher: tails `%LOCALAPPDATA%\Roblox\logs\*Player*.log` for joins/leaves;
   ActivityHub drives Discord RPC (Services/DiscordRpc, raw IPC; needs user's Discord Application ID),
   server-region toast (ipinfo.io), play time (Services/PlaytimeStore), and music fade.
@@ -76,7 +76,7 @@ for Minecraft and Bloxstrap for Roblox. It was built in a claude.ai chat without
   `RobloxPlayer.app/Contents/MacOS/ClientSettings/ClientAppSettings.json`, mods under
   `Contents/Resources/content/`, logs in `~/Library/Logs/Roblox`, process `RobloxPlayer`.
 - FPS counter on Mac = Apple's Metal Performance HUD: GameLauncher passes `open --env MTL_HUD_ENABLED=1`
-  when Overlay.ShowFps is on (macOS 13+). Only applies when Nimbus starts the Roblox process. Unverified on a real Mac.
+  when Overlay.ShowFps is on (macOS 13+), plus MTL_HUD_ELEMENTS/SCALE/OPACITY/ALIGNMENT from Overlay.FpsStyle/FpsCorner (it can't be dragged; 9 preset positions). Only applies when Nimbus starts the Roblox process. Unverified on a real Mac.
 - Dropped on Mac: system tweaks (CPU/GPU/FSO), renderer choice, exclusive fullscreen.
 - A fresh Mac install starts with the "Max FPS" preset on (user's choice: gray sky, lowest textures,
   MSAA off, quality level 1, no grass, low-detail CSG). See SettingsStore.FirstRunSettings.

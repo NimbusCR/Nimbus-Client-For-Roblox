@@ -41,10 +41,11 @@ public sealed class GameLauncher
         // FPS counter: Apple's Metal Performance HUD, switched on with an environment variable
         // for the new Roblox process. Nothing in Roblox is touched. Needs macOS 13+ (open --env).
         if (settings.Overlay.ShowFps && OperatingSystem.IsMacOSVersionAtLeast(13))
-        {
-            startInfo.ArgumentList.Add("--env");
-            startInfo.ArgumentList.Add("MTL_HUD_ENABLED=1");
-        }
+            foreach (var env in FpsCounterEnvironment(settings.Overlay))
+            {
+                startInfo.ArgumentList.Add("--env");
+                startInfo.ArgumentList.Add(env);
+            }
         startInfo.ArgumentList.Add("-a");
         startInfo.ArgumentList.Add(app);
         if (!string.IsNullOrWhiteSpace(launchArgs)) startInfo.ArgumentList.Add(launchArgs);
@@ -52,7 +53,50 @@ public sealed class GameLauncher
         Paths.Log($"Launching {app} {(launchArgs is null ? "(app)" : "(join link)")}");
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Couldn't start Roblox.");
         await process.WaitForExitAsync(ct);
-        if (process.ExitCode != 0) throw new InvalidOperationException("macOS couldn't open Roblox. Try Settings → Fix Roblox.");
+        if (process.ExitCode != 0) throw new InvalidOperationException("macOS couldn't open Roblox. Try Settings â†’ Fix Roblox.");
+    }
+
+    public static readonly string[] FpsStyles = { "Compact", "FPS only", "Full" };
+    public static readonly string[] FpsCorners =
+    {
+        "Top right", "Top middle", "Top left",
+        "Middle right", "Center", "Middle left",
+        "Bottom right", "Bottom middle", "Bottom left",
+    };
+
+    /// <summary>
+    /// Settings for Apple's Metal Performance HUD (see Apple's "Customizing the Metal Performance
+    /// HUD"): which numbers it shows, its size, transparency and corner.
+    /// </summary>
+    private static IEnumerable<string> FpsCounterEnvironment(Nimbus.Overlay.OverlaySettings o)
+    {
+        yield return "MTL_HUD_ENABLED=1";
+
+        var elements = o.FpsStyle switch
+        {
+            "FPS only" => "fps",
+            "Full" => null,               // Apple's default set of rows
+            _ => "fps,gputime",           // Compact: FPS + GPU time (for the "how high could it go" tip)
+        };
+        if (elements is not null)
+        {
+            yield return "MTL_HUD_ELEMENTS=" + elements;
+            yield return "MTL_HUD_SCALE=0.1"; // Apple's default is 0.2; it never goes under 300 px wide
+            yield return "MTL_HUD_OPACITY=0.8";
+        }
+
+        yield return "MTL_HUD_ALIGNMENT=" + (o.FpsCorner switch
+        {
+            "Top left" => "topleft",
+            "Top middle" => "topcenter",
+            "Middle left" => "centerleft",
+            "Center" => "centered",
+            "Middle right" => "centerright",
+            "Bottom middle" => "bottomcenter",
+            "Bottom right" => "bottomright",
+            "Bottom left" => "bottomleft",
+            _ => "topright",
+        });
     }
 
     /// <summary>The place id inside a roblox:// or roblox-player: link, if there is one.</summary>

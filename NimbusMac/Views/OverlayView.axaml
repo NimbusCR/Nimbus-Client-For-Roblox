@@ -108,10 +108,32 @@
                     <StackPanel>
                         <TextBlock Text="Show FPS counter" Classes="rowtitle"/>
                         <TextBlock Classes="rowhint"
-                                   Text="Shows your real frame rate in a corner of the game using Apple's own performance display (macOS 13 or newer). Starts with Roblox, so close Roblox and press Play in Nimbus after switching it on. Tip: 1000 ÷ the GPU time (ms) is roughly how many FPS your Mac could reach without the cap."/>
+                                   Text="Shows your real frame rate in a corner of the game using Apple's own performance display (macOS 13 or newer). Starts with Roblox, so close Roblox and press Play in Nimbus after switching it on. Tip: 1000 Ã· the GPU time (ms) is roughly how many FPS your Mac could reach without the cap."/>
                     </StackPanel>
                     <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding ShowFps, Mode=TwoWay}"/>
                 </Grid>
+            </Border>
+            <Border Classes="row" IsEnabled="{Binding ShowFps}">
+                <DockPanel>
+                    <ComboBox DockPanel.Dock="Right" Width="150" VerticalAlignment="Center"
+                              ItemsSource="{Binding FpsStyles}" SelectedItem="{Binding FpsStyle, Mode=TwoWay}"/>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Counter size" FontWeight="SemiBold"/>
+                        <TextBlock Text="Compact shows FPS and GPU time. FPS only is the smallest. Full is Apple's big panel with every number."
+                                   Classes="sub" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Classes="row" IsEnabled="{Binding ShowFps}">
+                <DockPanel>
+                    <ComboBox DockPanel.Dock="Right" Width="150" VerticalAlignment="Center"
+                              ItemsSource="{Binding FpsCorners}" SelectedItem="{Binding FpsCorner, Mode=TwoWay}"/>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Position" FontWeight="SemiBold"/>
+                        <TextBlock Text="Where the counter sits in the Roblox window. Apple draws it inside the game, so it can't be dragged; pick a spot here. Changes apply the next time Nimbus starts Roblox."
+                                   Classes="sub" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
             <!-- ============ Keystrokes ============ -->
@@ -125,7 +147,7 @@
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="Allow Input Monitoring" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/>
                         <TextBlock TextWrapping="Wrap" Classes="sub" FontSize="12"
-                                   Text="To light up keys while Roblox is in front, macOS needs your OK: System Settings → Privacy &amp; Security → Input Monitoring → turn on Nimbus. Nimbus only checks WASD, Space and the mouse buttons; it never reads what you type."/>
+                                   Text="To light up keys while Roblox is in front, macOS needs your OK: System Settings â†’ Privacy &amp; Security â†’ Input Monitoring â†’ turn on Nimbus. Nimbus only checks WASD, Space and the mouse buttons; it never reads what you type."/>
                     </StackPanel>
                 </DockPanel>
             </Border>

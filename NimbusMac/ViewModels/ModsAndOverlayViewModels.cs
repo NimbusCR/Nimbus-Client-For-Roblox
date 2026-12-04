@@ -88,6 +88,12 @@ public sealed class OverlayViewModel : ObservableObject
 
     /// <summary>Turns on Apple's Metal Performance HUD (FPS counter) the next time Nimbus starts Roblox.</summary>
     public bool ShowFps { get => O.ShowFps; set => Set<bool>(o => o.ShowFps = value); }
+
+    public IReadOnlyList<string> FpsStyles => GameLauncher.FpsStyles;
+    public string FpsStyle { get => O.FpsStyle; set => Set<string>(o => o.FpsStyle = value); }
+
+    public IReadOnlyList<string> FpsCorners => GameLauncher.FpsCorners;
+    public string FpsCorner { get => O.FpsCorner; set => Set<string>(o => o.FpsCorner = value); }
     public double Scale { get => O.Scale; set => Set<double>(o => o.Scale = Math.Round(value, 2)); }
     public double Opacity { get => O.Opacity; set => Set<double>(o => o.Opacity = Math.Round(value, 2)); }
 

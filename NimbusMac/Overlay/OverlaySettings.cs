@@ -25,4 +25,10 @@ public sealed class OverlaySettings
     public bool ShowFps { get; set; }
     public double? FpsLeft { get; set; }
     public double? FpsTop { get; set; }
+
+    /// <summary>Mac: "Compact" (FPS + GPU time), "FPS only" or "Full" (Apple's whole display).</summary>
+    public string FpsStyle { get; set; } = "Compact";
+
+    /// <summary>Mac: which corner of the Roblox window the counter sits in.</summary>
+    public string FpsCorner { get; set; } = "Top right";
 }
