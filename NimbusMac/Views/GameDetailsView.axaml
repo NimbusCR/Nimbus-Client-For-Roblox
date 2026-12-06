@@ -77,7 +77,16 @@
 
                 <!-- ===== Server list header ===== -->
                 <DockPanel Grid.Row="1" Margin="0,24,0,10">
-                    <Button DockPanel.Dock="Right" Content="⟳  Refresh servers" Click="RefreshServers_Click"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Classes="ghost" Margin="0,0,6,0" Click="JoinById_Click"
+                                ToolTip.Tip="Paste a server ID (JobId) or a server link to join that exact server">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource Icon.Link}" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Join by server ID"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Content="⟳  Refresh servers" Click="RefreshServers_Click"/>
+                    </StackPanel>
                     <StackPanel>
                         <TextBlock Text="SERVERS" Classes="heading" FontSize="17"/>
                         <TextBlock Text="{Binding ServerStatus}" Classes="sub" FontSize="12" Margin="0,2,0,0"/>
