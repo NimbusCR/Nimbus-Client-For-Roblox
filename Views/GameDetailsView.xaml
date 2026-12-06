@@ -90,7 +90,8 @@
                 </Grid>
 
                 <!-- ===== Server list header ===== -->
-                <DockPanel Grid.Row="1" Margin="0,24,0,10">
+                <StackPanel Grid.Row="1" Margin="0,24,0,10">
+                <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource GhostButton}" Margin="0,0,6,0" Click="JoinById_Click"
                                 ToolTip="Paste a server ID (JobId) or a server link to join that exact server">
@@ -106,6 +107,19 @@
                         <TextBlock Text="{Binding ServerStatus}" Foreground="{DynamicResource SubText}" FontSize="12" Margin="0,2,0,0"/>
                     </StackPanel>
                 </DockPanel>
+                <!-- Patient search for a short server ID (ServerSearch), shown while it runs -->
+                <Border x:Name="SearchBanner" Visibility="Collapsed" Margin="0,12,0,0" Padding="14,10" CornerRadius="10"
+                        Background="{DynamicResource Card}" BorderBrush="{DynamicResource Pop}" BorderThickness="1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Cancel" Style="{StaticResource GhostButton}" VerticalAlignment="Center" Click="CancelSearch_Click"/>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock x:Name="SearchTitle" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="SearchProgress" Foreground="{DynamicResource SubText}" FontSize="12" Margin="0,2,0,6" TextWrapping="Wrap"/>
+                            <ProgressBar x:Name="SearchBar" Height="4" Minimum="0" Maximum="1"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                </StackPanel>
 
                 <!-- ===== Server rows ===== -->
                 <Grid Grid.Row="2">

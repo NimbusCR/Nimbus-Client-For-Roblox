@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using Nimbus.Games;
+using Nimbus.Services;
 using Nimbus.ViewModels;
 
 namespace Nimbus.Views;
@@ -15,7 +16,12 @@ public partial class GameDetailsView : UserControl
     public event Action<GameDetailsViewModel, string>? LaunchRequested;
     public event Action? CloseRequested;
 
-    public GameDetailsView() => InitializeComponent();
+    public GameDetailsView()
+    {
+        InitializeComponent();
+        ServerSearch.Changed += UpdateSearchBanner;
+        UpdateSearchBanner();
+    }
 
     private GameDetailsViewModel? Vm => DataContext as GameDetailsViewModel;
 
@@ -48,7 +54,7 @@ public partial class GameDetailsView : UserControl
     }
 
     /// <summary>Join an exact server from a pasted server ID (JobId) or server link.</summary>
-    private async void JoinById_Click(object sender, RoutedEventArgs e)
+    private void JoinById_Click(object sender, RoutedEventArgs e)
     {
         if (Vm is not { } vm) return;
         var owner = Window.GetWindow(this);
@@ -65,28 +71,34 @@ public partial class GameDetailsView : UserControl
             return;
         }
 
-        // Short ID: find the full one in the game's public server list.
+        // Short ID: already in the list? Join it. Otherwise search the rest of the game's servers
+        // in the background (Roblox only allows ~300 a minute) and join when it's found.
         if (ServerIds.ParseShort(r.First) is not { } shortId) return;
-        if (sender is Button b) b.IsEnabled = false;
-        try
+        if (vm.FindLoadedServer(shortId) is { } loaded)
         {
-            if (await vm.FindServerAsync(shortId) is not { } server)
-            {
-                MessageBox.Show(owner!,
-                    $"Nimbus couldn't find a server with ID {shortId} in {vm.Game.Name}.\n\n" +
-                    "It may have shut down, be a private server, or be one of too many servers to search. " +
-                    "If you can, paste the full server ID instead.",
-                    "Server not found", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
+            JoinFound(vm, loaded);
+            return;
+        }
+        ServerSearch.Start(vm.Game.PlaceId, vm.Game.Name, vm.Game.PlayerCount, shortId, server => JoinFound(vm, server));
+    }
 
-            if (server.IsFull) WaitRequested?.Invoke(vm, server); // joins as soon as someone leaves
-            else LaunchRequested?.Invoke(vm, Format.LaunchLink(vm.Game.PlaceId, server.Id));
-        }
-        finally
-        {
-            if (sender is Button b2) b2.IsEnabled = true;
-        }
+    private void JoinFound(GameDetailsViewModel vm, ServerInfo server)
+    {
+        if (server.IsFull) WaitRequested?.Invoke(vm, server); // joins as soon as someone leaves
+        else LaunchRequested?.Invoke(vm, Format.LaunchLink(vm.Game.PlaceId, server.Id));
+    }
+
+    private void CancelSearch_Click(object sender, RoutedEventArgs e) => ServerSearch.Cancel();
+
+    /// <summary>Shows the patient search's progress (it keeps running if this panel is closed).</summary>
+    private void UpdateSearchBanner()
+    {
+        SearchBanner.Visibility = ServerSearch.IsSearching ? Visibility.Visible : Visibility.Collapsed;
+        if (!ServerSearch.IsSearching) return;
+        SearchTitle.Text = $"Looking for server {ServerSearch.ShortId} in {ServerSearch.GameName}";
+        SearchProgress.Text = ServerSearch.ProgressText;
+        SearchBar.IsIndeterminate = ServerSearch.EstimatedTotal is null || ServerSearch.Searched >= ServerSearch.EstimatedTotal;
+        if (!SearchBar.IsIndeterminate) SearchBar.Value = ServerSearch.Searched / (double)ServerSearch.EstimatedTotal!.Value;
     }
 
     /// <summary>"Wait for a spot" on a full server.</summary>

@@ -171,38 +171,11 @@ public sealed class GameDetailsViewModel : ObservableObject
     private List<ServerInfo> _fullServers = new();
 
     /// <summary>
-    /// Finds the public server whose ID contains a shortened ID like "9460-4c12": first in the
-    /// servers already shown, then by paging through the game's server list (full ones included).
-    /// Null if it isn't found (it may have shut down, be private, or the game has too many servers).
+    /// The server already in this list whose ID contains a shortened ID like "9460-4c12", or null.
+    /// (If it's not here, ServerSearch pages through the rest of the game's servers.)
     /// </summary>
-    public async Task<ServerInfo?> FindServerAsync(string shortId)
-    {
-        var known = _allServers.Concat(_fullServers).FirstOrDefault(s => ServerIds.Matches(s.Id, shortId));
-        if (known is not null) return known;
-
-        var previousStatus = ServerStatus;
-        IsLoading = true;
-        ServerStatus = $"Looking for server {shortId}...";
-        try
-        {
-            var found = await RobloxApi.GetServersAsync(Game.PlaceId, maxPages: SearchPages, excludeFull: false,
-                stopWhen: s => ServerIds.Matches(s.Id, shortId));
-            return found.FirstOrDefault(s => ServerIds.Matches(s.Id, shortId));
-        }
-        catch (Exception ex)
-        {
-            Paths.Log($"Server search failed: {ex.Message}");
-            return null;
-        }
-        finally
-        {
-            IsLoading = false;
-            ServerStatus = previousStatus;
-        }
-    }
-
-    /// <summary>How deep the short-ID search goes: 100 servers a page.</summary>
-    public const int SearchPages = 20;
+    public ServerInfo? FindLoadedServer(string shortId) =>
+        _allServers.Concat(_fullServers).FirstOrDefault(s => ServerIds.Matches(s.Id, shortId));
 
     /// <summary>The link the Play button launches, using the selected join mode.</summary>
     public async Task<string> GetPlayLinkAsync()

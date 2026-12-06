@@ -285,6 +285,8 @@ public partial class ShellWindow : Window
             _trayMenu.Items.Add(Item($"Rejoin {last.Name}", () => Launch(Format.LaunchLink(last.PlaceId, last.JobId), game: null)));
         if (ServerWaiter.IsWaiting)
             _trayMenu.Items.Add(Item($"Stop waiting for a spot ({ServerWaiter.WaitingName})", () => { ServerWaiter.Cancel(); BuildTrayMenu(); }));
+        if (ServerSearch.IsSearching)
+            _trayMenu.Items.Add(Item($"Stop looking for server {ServerSearch.ShortId}", () => { ServerSearch.Cancel(); BuildTrayMenu(); }));
         _trayMenu.Items.Add(new NativeMenuItemSeparator());
         _trayMenu.Items.Add(Item("Settings…", () => { ShowAndActivate(); NavSettings.IsChecked = true; }));
         _trayMenu.Items.Add(Item("Quit Nimbus", App.Quit));

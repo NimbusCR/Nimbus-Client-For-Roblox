@@ -150,34 +150,16 @@ public static class RobloxApi
 
         for (int page = 0; page < maxPages; page++)
         {
-            var url = $"https://games.roblox.com/v1/games/{placeId}/servers/Public?sortOrder=Desc&excludeFullGames={(excludeFull ? "true" : "false")}&limit=100";
-            if (cursor is not null) url += $"&cursor={Uri.EscapeDataString(cursor)}";
-
-            JsonDocument doc;
+            List<ServerInfo> pageServers;
             try
             {
-                doc = await GetJsonAsync(url, ct);
+                (pageServers, cursor) = await GetServerPageAsync(placeId, cursor, excludeFull, ct);
             }
             catch (RateLimitedException) when (servers.Count > 0)
             {
                 break; // use what we have
             }
-
-            using (doc)
-            {
-                foreach (var s in doc.RootElement.GetProperty("data").EnumerateArray())
-                {
-                    servers.Add(new ServerInfo(
-                        s.GetProperty("id").GetString() ?? "",
-                        s.TryGetProperty("playing", out var p) && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : 0,
-                        s.TryGetProperty("maxPlayers", out var m) && m.ValueKind == JsonValueKind.Number ? m.GetInt32() : 0,
-                        s.TryGetProperty("ping", out var pi) && pi.ValueKind == JsonValueKind.Number ? (int)pi.GetDouble() : 0,
-                        s.TryGetProperty("fps", out var f) && f.ValueKind == JsonValueKind.Number ? f.GetDouble() : 0));
-                }
-
-                cursor = doc.RootElement.TryGetProperty("nextPageCursor", out var c) && c.ValueKind == JsonValueKind.String
-                    ? c.GetString() : null;
-            }
+            servers.AddRange(pageServers);
 
             if (cursor is null) break;
             if (stopWhen is not null && servers.Any(stopWhen)) break;
@@ -185,6 +167,33 @@ public static class RobloxApi
 
         Paths.Log($"Fetched {servers.Count} servers for place {placeId}");
         return servers;
+    }
+
+    /// <summary>
+    /// One page (up to 100) of a place's public servers, fullest first, plus the cursor for the
+    /// next page (null at the end). Throws RateLimitedException when Roblox says "slow down".
+    /// </summary>
+    public static async Task<(List<ServerInfo> Servers, string? NextCursor)> GetServerPageAsync(
+        long placeId, string? cursor, bool excludeFull, CancellationToken ct = default)
+    {
+        var url = $"https://games.roblox.com/v1/games/{placeId}/servers/Public?sortOrder=Desc&excludeFullGames={(excludeFull ? "true" : "false")}&limit=100";
+        if (cursor is not null) url += $"&cursor={Uri.EscapeDataString(cursor)}";
+
+        using var doc = await GetJsonAsync(url, ct);
+        var servers = new List<ServerInfo>();
+        foreach (var s in doc.RootElement.GetProperty("data").EnumerateArray())
+        {
+            servers.Add(new ServerInfo(
+                s.GetProperty("id").GetString() ?? "",
+                s.TryGetProperty("playing", out var p) && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : 0,
+                s.TryGetProperty("maxPlayers", out var m) && m.ValueKind == JsonValueKind.Number ? m.GetInt32() : 0,
+                s.TryGetProperty("ping", out var pi) && pi.ValueKind == JsonValueKind.Number ? (int)pi.GetDouble() : 0,
+                s.TryGetProperty("fps", out var f) && f.ValueKind == JsonValueKind.Number ? f.GetDouble() : 0));
+        }
+
+        var next = doc.RootElement.TryGetProperty("nextPageCursor", out var c) && c.ValueKind == JsonValueKind.String
+            ? c.GetString() : null;
+        return (servers, next);
     }
 }
 

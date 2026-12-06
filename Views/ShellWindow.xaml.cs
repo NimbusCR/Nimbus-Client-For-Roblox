@@ -232,6 +232,8 @@ public partial class ShellWindow : Window
             menu.Items.Add(Item($"Rejoin {last.Name}", () => Launch(Format.LaunchLink(last.PlaceId, last.JobId), game: null)));
         if (ServerWaiter.IsWaiting)
             menu.Items.Add(Item($"Stop waiting for a spot ({ServerWaiter.WaitingName})", ServerWaiter.Cancel));
+        if (ServerSearch.IsSearching)
+            menu.Items.Add(Item($"Stop looking for server {ServerSearch.ShortId}", ServerSearch.Cancel));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("Exit Nimbus", () => Application.Current.Shutdown()));
         return menu;
